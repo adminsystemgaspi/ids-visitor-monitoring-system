@@ -159,6 +159,12 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:#edf6ff}
 .mini.warn{background:var(--bad)}.mini.ok{background:var(--ok)}
 .mini[disabled]{opacity:.45;cursor:not-allowed}
 .mini:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* Tabel VIP: area scroll tinggi tetap, baris dimuat bertahap */
+.tw.scroll{max-height:62vh;overflow:auto}
+.tw.scroll th{position:sticky;top:0;z-index:1}
+.lmore{padding:9px 12px;font-size:13px;color:var(--mut);text-align:center}
+.vfil{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.vfil label{flex:1;margin:0;min-width:140px}
 .upd{font-size:13px;color:var(--mut);margin:10px 0 0}
 /* ---------- Logo perusahaan (proporsional, tidak terdistorsi) ---------- */
 .brandlogo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;padding:6px 10px;margin-bottom:10px}
@@ -1379,6 +1385,31 @@ function adminView(tok, me) {
 }
 
 /* =====================  ADMIN: VIP MANAGEMENT  ===================== */
+/* Tabel yang dimuat bertahap: tampil LAZY_STEP baris dulu, baris berikutnya ditambahkan
+   otomatis saat area tabel di-scroll mendekati bawah. head = isi <tr> judul kolom. */
+const LAZY_STEP = 20;
+function lazyTable(box, head, rows, rowHtml, emptyHtml) {
+  box.onscroll = null;
+  if (!rows.length) { box.classList.remove('scroll'); box.innerHTML = emptyHtml; return; }
+  box.classList.add('scroll');
+  box.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody></tbody></table><div class="lmore"></div>`;
+  box.scrollTop = 0;
+  const body = $('tbody', box), info = $('.lmore', box);
+  let shown = 0;
+  const more = () => {
+    const next = rows.slice(shown, shown + LAZY_STEP);
+    body.insertAdjacentHTML('beforeend', next.map(rowHtml).join(''));
+    shown += next.length;
+    info.textContent = shown < rows.length
+      ? `Menampilkan ${shown} dari ${rows.length} data · scroll ke bawah untuk memuat lagi`
+      : `Menampilkan ${rows.length} data`;
+  };
+  more();
+  box.onscroll = () => { if (shown < rows.length && box.scrollTop + box.clientHeight >= box.scrollHeight - 80) more(); };
+  // Bila layar tinggi dan area belum bisa di-scroll, tambah baris sampai penuh (hanya saat tabel terlihat).
+  while (box.clientHeight > 0 && shown < rows.length && box.scrollHeight <= box.clientHeight + 10) more();
+}
+
 function vipAdmin(tok, pane) {
   const today = new Date().toLocaleDateString('sv');
   const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
@@ -1422,6 +1453,8 @@ function vipAdmin(tok, pane) {
         <label style="flex:1;margin:0;min-width:140px">Sampai<input type="date" id="vl-to" value="${plus(7)}"></label>
         <label style="flex:1;margin:0;min-width:140px">Status<select id="vl-st"><option value="">Semua status</option>
           <option>Menunggu Check-In</option><option>Checked-in</option><option>Checked-out</option><option>Dibatalkan</option><option>No Show</option></select></label>
+        <label style="flex:1;margin:0;min-width:140px">Jenis<select id="vl-mode"><option value="">Semua jenis</option>
+          <option>Terjadwal</option><option>Mendadak</option></select></label>
       </div>
       <div class="actions"><button class="btn" id="vl-go">Tampilkan / Segarkan</button></div>
       <input id="vl-q" type="search" placeholder="Cari nama, instansi, PIC, kode, atau ID profil" style="margin:14px 0 10px">
@@ -1431,8 +1464,12 @@ function vipAdmin(tok, pane) {
     <section data-vsec="prof" hidden>
       <h2>Profil VIP</h2>
       <div class="actions" style="margin-top:0"><button class="btn" id="vp-add">+ Tambah profil VIP</button></div>
+      <div class="vfil">
+        <label>Status<select id="vp-st"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option><option value="">Semua status</option></select></label>
+        <label>Instansi<select id="vp-inst"><option value="">Semua instansi</option></select></label>
+        <label>Riwayat kunjungan<select id="vp-vis"><option value="">Semua</option><option value="ada">Pernah berkunjung</option><option value="belum">Belum pernah</option></select></label>
+      </div>
       <input id="vp-q" type="search" placeholder="Cari nama, instansi, jabatan, telepon, email, atau ID" style="margin:14px 0 0">
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="vp-inact"><span>Tampilkan juga profil nonaktif</span></label>
       <div class="tw" id="vp-tbl" style="margin-top:10px"></div>
     </section>`;
 
@@ -1524,12 +1561,11 @@ function vipAdmin(tok, pane) {
     return true;
   }
   function drawVisits() {
-    const q = P('#vl-q').value.toLowerCase(), st = P('#vl-st').value, now = new Date().toLocaleDateString('sv');
-    const rows = visits.filter(v => (!st || v.Status === st) &&
+    const q = P('#vl-q').value.toLowerCase(), st = P('#vl-st').value, md = P('#vl-mode').value, now = new Date().toLocaleDateString('sv');
+    const rows = visits.filter(v => (!st || v.Status === st) && (!md || v.RegMode === md) &&
       (!q || (v.Nama + ' ' + v.Perusahaan + ' ' + v.Bertemu + ' ' + v.ID + ' ' + v.VIPProfileID + ' ' + v.Tujuan).toLowerCase().includes(q)));
-    P('#vl-tbl').innerHTML = rows.length ? `<table><tr><th>Jadwal</th><th>Kode</th><th>Nama</th><th>Instansi</th><th>PIC</th><th>Tujuan</th><th>Jenis</th><th>Status</th>
-        <th>Check-in</th><th>Check-out</th><th>Didaftarkan oleh</th><th>Keterangan</th><th>Aksi</th></tr>` +
-      rows.map(v => {
+    lazyTable(P('#vl-tbl'), `<th>Jadwal</th><th>Kode</th><th>Nama</th><th>Instansi</th><th>PIC</th><th>Tujuan</th><th>Jenis</th><th>Status</th>
+        <th>Check-in</th><th>Check-out</th><th>Didaftarkan oleh</th><th>Keterangan</th><th>Aksi</th>`, rows, v => {
         const wait = v.Status === 'Menunggu Check-In';
         const ket = [v.Catatan, v.RegNote].filter(Boolean).join(' · ');
         return `<tr><td>${esc(v.SchedDate)} ${esc(v.SchedTime)}</td><td>${esc(v.ID)}</td><td>${esc(v.Nama)}<br><small style="color:var(--mut)">${esc(v.VIPProfileID)}</small></td>
@@ -1539,17 +1575,34 @@ function vipAdmin(tok, pane) {
           <td>${v.CheckOut ? esc(String(v.CheckOut).slice(0, 16)) + '<br><small>' + esc(v.CheckOutOleh) + '</small>' : '-'}</td>
           <td>${esc(v.RegBy) || '-'}<br><small style="color:var(--mut)">${esc(String(v.RegDate).slice(0, 16))}</small></td>
           <td style="white-space:normal;min-width:180px;max-width:280px">${esc(ket) || '-'}</td>
-          <td>${wait ? `<button type="button" class="mini warn" data-va="cancel" data-id="${esc(v.ID)}">Batalkan</button>
-            <button type="button" class="mini ghost" data-va="noshow" data-id="${esc(v.ID)}" ${v.SchedDate > now ? 'disabled title="No Show dapat ditandai mulai tanggal jadwal"' : ''}>No Show</button>` : '-'}</td></tr>`;
-      }).join('') + '</table>'
-      : '<div class="empty">Tidak ada kunjungan VIP pada rentang/filter ini.</div>';
+          <td>${wait ? `<button type="button" class="mini ghost" data-va="edit" data-id="${esc(v.ID)}">Edit</button>
+            <button type="button" class="mini warn" data-va="cancel" data-id="${esc(v.ID)}">Batalkan</button>
+            <button type="button" class="mini ghost" data-va="noshow" data-id="${esc(v.ID)}" ${v.SchedDate > now ? 'disabled title="No Show dapat ditandai mulai tanggal jadwal"' : ''}>No Show</button>` : ''}
+            ${v.Status !== 'Checked-in' ? `<button type="button" class="mini warn" data-va="del" data-id="${esc(v.ID)}">Hapus</button>` : '-'}</td></tr>`;
+      }, '<div class="empty">Tidak ada kunjungan VIP pada rentang/filter ini.</div>');
   }
   P('#vl-go').onclick = loadVisits;
   P('#vl-q').addEventListener('input', drawVisits);
   P('#vl-st').addEventListener('change', drawVisits);
+  P('#vl-mode').addEventListener('change', drawVisits);
   P('#vl-tbl').addEventListener('click', async e => {
     const b = e.target.closest('[data-va]'); if (!b || b.disabled) return;
     const v = visits.find(x => x.ID === b.dataset.id); if (!v) return;
+    if (b.dataset.va === 'edit') {
+      if (!(await loadInit())) return;
+      const r = await visitForm(v); if (r) { toast('Kunjungan VIP ' + v.ID + ' diperbarui'); loadVisits(); }
+      return;
+    }
+    if (b.dataset.va === 'del') {
+      if (!(await uiConfirm({ title: 'Hapus kunjungan VIP?', danger: true, ok: 'Hapus permanen',
+        message: v.Nama + ' (' + v.ID + ') · jadwal ' + v.SchedDate + (v.SchedTime ? ' ' + v.SchedTime : '') + ' · ' + v.Status +
+          '\n\nData kunjungan ini dihapus permanen dari spreadsheet dan tidak dapat dikembalikan. Penghapusan dicatat di LogHapus. Profil VIP tidak ikut terhapus.' }))) return;
+      const r = await run('Menghapus kunjungan VIP…', () => call('deleteVisit', tok, v.ID, false));
+      if (r) toast('Kunjungan VIP ' + v.ID + ' dihapus');
+      await loadVisits();
+      if (r && profiles) loadProfiles();          // jumlah kunjungan per profil ikut diperbarui
+      return;
+    }
     const cancel = b.dataset.va === 'cancel';
     const why = await uiPrompt({ title: cancel ? 'Batalkan registrasi VIP?' : 'Tandai No Show?', message: v.Nama + ' (' + v.ID + ') · jadwal ' + v.SchedDate + (v.SchedTime ? ' ' + v.SchedTime : ''),
       label: 'Alasan / keterangan (opsional)', multiline: true, ok: cancel ? 'Batalkan registrasi' : 'Tandai No Show', cancel: 'Kembali', danger: true });
@@ -1562,11 +1615,16 @@ function vipAdmin(tok, pane) {
   /* ----- Profil VIP ----- */
   function drawProfiles() {
     if (!profiles) return;
-    const q = P('#vp-q').value.trim().toLowerCase(), all = P('#vp-inact').checked;
-    const rows = profiles.filter(p => (all || p.status === 'Aktif') && (!q || pText(p).includes(q)));
-    P('#vp-tbl').innerHTML = rows.length ? `<table><tr><th>ID</th><th>Nama</th><th>Instansi</th><th>Jabatan</th><th>Telepon</th><th>Email</th><th>Status</th>
-        <th>Kunjungan</th><th>Dibuat</th><th>Aksi</th></tr>` +
-      rows.map(p => { const on = p.status === 'Aktif';
+    // Pilihan filter instansi diambil dari data profil (pilihan yang sedang dipakai dipertahankan).
+    const instSel = P('#vp-inst'), keep = instSel.value;
+    const insts = [...new Set(profiles.map(p => p.instansi).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+    instSel.innerHTML = '<option value="">Semua instansi</option>' + insts.map(i => `<option value="${esc(i)}">${esc(i)}</option>`).join('');
+    instSel.value = insts.indexOf(keep) > -1 ? keep : '';
+    const q = P('#vp-q').value.trim().toLowerCase(), st = P('#vp-st').value, inst = instSel.value, vis = P('#vp-vis').value;
+    const rows = profiles.filter(p => (!st || p.status === st) && (!inst || p.instansi === inst) &&
+      (!vis || (vis === 'ada' ? p.visits > 0 : !p.visits)) && (!q || pText(p).includes(q)));
+    lazyTable(P('#vp-tbl'), `<th>ID</th><th>Nama</th><th>Instansi</th><th>Jabatan</th><th>Telepon</th><th>Email</th><th>Status</th>
+        <th>Kunjungan</th><th>Dibuat</th><th>Aksi</th>`, rows, p => { const on = p.status === 'Aktif';
         return `<tr><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(p.instansi)}</td><td>${esc(p.jabatan) || '-'}</td><td>${esc(p.telp) || '-'}</td>
           <td>${esc(p.email) || '-'}</td><td><span class="badge ${on ? 'Checked-out' : 'Rejected'}">${on ? 'Aktif' : 'Nonaktif'}</span></td>
           <td>${p.visits}${p.last ? '<br><small style="color:var(--mut)">terakhir ' + esc(p.last) + '</small>' : ''}</td>
@@ -1574,11 +1632,12 @@ function vipAdmin(tok, pane) {
           <td>${on ? `<button type="button" class="mini" data-pa="reg" data-id="${esc(p.id)}">Daftarkan kunjungan</button> ` : ''}
             <button type="button" class="mini ghost" data-pa="edit" data-id="${esc(p.id)}">Edit</button>
             ${on ? `<button type="button" class="mini warn" data-pa="off" data-id="${esc(p.id)}">Nonaktifkan</button>`
-                 : `<button type="button" class="mini ok" data-pa="on" data-id="${esc(p.id)}">Aktifkan</button>`}</td></tr>`; }).join('') + '</table>'
-      : `<div class="empty">${profiles.length ? 'Profil tidak ditemukan.' : 'Belum ada profil VIP. Tekan "Tambah profil VIP".'}</div>`;
+                 : `<button type="button" class="mini ok" data-pa="on" data-id="${esc(p.id)}">Aktifkan</button>`}
+            <button type="button" class="mini warn" data-pa="del" data-id="${esc(p.id)}">Hapus</button></td></tr>`; },
+      `<div class="empty">${profiles.length ? 'Profil tidak ditemukan.' : 'Belum ada profil VIP. Tekan "Tambah profil VIP".'}</div>`);
   }
   P('#vp-q').addEventListener('input', drawProfiles);
-  P('#vp-inact').addEventListener('change', drawProfiles);
+  ['#vp-st', '#vp-inst', '#vp-vis'].forEach(s => P(s).addEventListener('change', drawProfiles));
   P('#vp-add').onclick = async () => { const p = await profileForm(null); if (p) { toast('Profil VIP ' + p.id + ' dibuat'); loadProfiles(); } };
   P('#vp-tbl').addEventListener('click', async e => {
     const b = e.target.closest('[data-pa]'); if (!b) return;
@@ -1587,6 +1646,17 @@ function vipAdmin(tok, pane) {
       const r = await profileForm(p); if (r) { toast('Profil ' + p.id + ' diperbarui. Riwayat kunjungan sebelumnya tidak berubah.'); loadProfiles(); }
     } else if (b.dataset.pa === 'reg') {
       selected = p; switchSub('reg'); drawSel(); drawRes(); window.scrollTo(0, 0);
+    } else if (b.dataset.pa === 'del') {
+      if (!(await uiConfirm({ title: 'Hapus profil VIP?', danger: true, ok: 'Hapus permanen',
+        message: p.nama + ' (' + p.id + ') · ' + p.instansi + '\n\nProfil dihapus permanen dari spreadsheet dan tidak dapat dikembalikan. ' +
+          (p.visits ? p.visits + ' riwayat kunjungan profil ini tetap tersimpan di Daftar Kunjungan VIP. ' : '') +
+          'Penghapusan dicatat di LogHapus. Bila hanya ingin menghentikan pemakaian, gunakan Nonaktifkan.' }))) return;
+      const r = await run('Menghapus profil VIP…', () => call('vipDeleteProfile', tok, p.id));
+      if (r) {
+        if (selected && selected.id === p.id) selected = null;
+        toast('Profil VIP ' + p.id + ' dihapus');
+      }
+      loadProfiles();
     } else {
       const on = b.dataset.pa === 'on';
       if (!on && !(await uiConfirm({ title: 'Nonaktifkan profil VIP?', message: p.nama + ' (' + p.id + ')\n\nProfil tidak dihapus dan riwayat tetap tersimpan, tetapi tidak dapat dipakai untuk registrasi baru.', ok: 'Nonaktifkan', danger: true }))) return;
@@ -1623,12 +1693,48 @@ function vipAdmin(tok, pane) {
     });
   }
 
+  /* Form edit kunjungan VIP (status Menunggu Check-In). Mengembalikan hasil simpan, atau null bila dibatalkan. */
+  function visitForm(v) {
+    return new Promise(res => {
+      const now = new Date().toLocaleDateString('sv');
+      const min = v.SchedDate && v.SchedDate < now ? v.SchedDate : now;     // tanggal lama yang sudah lewat tetap boleh dipertahankan
+      const m = el(`<div class="modal"><div class="mpanel" style="max-width:520px;margin-top:5vh">
+        <h2 style="margin-top:0">Edit kunjungan VIP</h2>
+        <p><b>${esc(v.Nama)}</b> · ${esc(v.Perusahaan)}<br>Kode: <b>${esc(v.ID)}</b> · ${esc(v.RegMode) || '-'}. Data profil (nama, instansi, telepon) tidak diubah di sini.</p>
+        <label>Tujuan kunjungan *<input id="vf-purpose" list="vf-purposes" value="${esc(v.Tujuan)}" autocomplete="off"></label>
+        <datalist id="vf-purposes">${(init ? init.purposes : []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+        <label>PIC yang dituju *<input id="vf-host" list="vf-hosts" value="${esc(v.Bertemu)}" autocomplete="off"></label>
+        <datalist id="vf-hosts">${(init ? init.hosts : []).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label style="flex:1;min-width:160px">Tanggal kunjungan *<input type="date" id="vf-date" value="${esc(v.SchedDate)}" min="${min}"></label>
+          <label style="flex:1;min-width:160px">Jam kedatangan (opsional)<input type="time" id="vf-time" value="${esc(v.SchedTime)}"></label></div>
+        <label>Keterangan (opsional)<textarea id="vf-notes">${esc(v.Catatan)}</textarea></label>
+        <div class="actions"><button class="btn ghost" id="vf-no">Batal</button><button class="btn" id="vf-ok">Simpan perubahan</button></div></div></div>`);
+      document.body.appendChild(m);
+      const close = r => { m.remove(); res(r); };
+      $('#vf-no', m).onclick = () => close(null);
+      m.addEventListener('click', e => { if (e.target === m) close(null); });
+      $('#vf-ok', m).onclick = async () => {
+        const d = { purpose: $('#vf-purpose', m).value.trim(), host: $('#vf-host', m).value.trim(),
+                    date: $('#vf-date', m).value, time: $('#vf-time', m).value, notes: $('#vf-notes', m).value };
+        if (!d.purpose) return toast('Isi tujuan kunjungan', true);
+        if (!d.host) return toast('Isi PIC yang dituju', true);
+        if (!d.date) return toast('Isi tanggal kunjungan', true);
+        const r = await run('Menyimpan perubahan…', () => call('vipUpdateVisit', tok, v.ID, d)); if (!r) return;
+        close(r);
+      };
+      $('#vf-purpose', m).focus();
+    });
+  }
+
   /* ----- Navigasi sub-menu ----- */
   function switchSub(s) {
     sub = s;
     pane.querySelectorAll('[data-vs]').forEach(c => c.classList.toggle('on', c.dataset.vs === s));
     pane.querySelectorAll('[data-vsec]').forEach(x => x.hidden = x.dataset.vsec !== s);
     if (s === 'list' && !visitsLoaded) loadVisits();
+    else if (s === 'list') drawVisits();          // gambar ulang saat tab terlihat (tabel bertahap)
+    if (s === 'prof') drawProfiles();
   }
   pane.querySelector('.vsub').addEventListener('click', e => { const b = e.target.closest('[data-vs]'); if (b) switchSub(b.dataset.vs); });
 
