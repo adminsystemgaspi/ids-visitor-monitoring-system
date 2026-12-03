@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitor Monitoring System Inti Duta Surya</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--bg:#F1F5F9;--ink:#16202A;--mut:#5B6875;--brand:#1f91ff;--amber:#F2A900;--ok:#2E7D4F;--bad:#B3361F;--line:#D5DBE1;--card:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,'Segoe UI',sans-serif}
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+}
+main,.wrap{max-width:560px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:21px;margin:20px 0 12px}h3{font-size:16px;margin:18px 0 8px}
+p{margin:0 0 12px;color:var(--mut)}
+label{display:block;font-weight:600;margin:14px 0 0}
+input,textarea,select{width:100%;margin-top:6px;padding:14px;font:inherit;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid #1f91ff55;border-color:var(--brand)}
+textarea{min-height:80px;resize:vertical}
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:15px 22px;border:0;border-radius:10px;background:var(--brand);color:#FFFFFF;font:600 17px Figtree,sans-serif;cursor:pointer;width:100%}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.warn{background:var(--bad);color:#FFFFFF}
+.btn.ok{background:var(--ok);color:#FFFFFF}
+.btn:focus-visible,.row:focus-visible,.chip:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.top{background:var(--brand);color:#FFFFFF;padding:22px 16px 18px}
+.top .in{max-width:560px;margin:0 auto}
+.top h1{font-size:24px;color:#FFFFFF}
+.top p{color:#FFFFFF;margin:0}
+.top .brandline{color:#FFFFFF}
+.stepno{font-size:14px;margin-top:10px;color:#FFFFFF}
+.bar{height:8px;background:rgba(255,255,255,.30);border-radius:99px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:#FFFFFF;width:33%;border-radius:99px;transition:width .25s}
+.stepno{font-size:14px;margin-top:10px;color:#FFFFFF}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{padding:11px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font:600 15px Figtree,sans-serif;cursor:pointer}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px}
+.nav .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.nav .btn:first-child{flex:0 0 36%}.nav .btn:last-child{flex:1}
+.pf{background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.pf.has{border-style:solid;border-color:var(--ok)}
+.pf b{display:block}.pf small{color:var(--mut)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.th{position:relative}.th img{width:88px;height:88px;object-fit:cover;border-radius:8px;display:block}
+.th button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:16px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:18px}
+.check input{width:22px;height:22px;margin:2px 0 0;flex:none}
+.ticket{background:#fff;border-radius:16px;padding:28px 18px;text-align:center;margin-top:24px;border:2px solid var(--brand)}
+.ticket .code{font-size:38px;font-weight:700;letter-spacing:1px;color:var(--brand)}
+.stafftop{display:flex;justify-content:space-between;align-items:center;background:#1f91ff;color:#fff;padding:12px 16px}
+.stafftop button{background:#ffffff22;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px Figtree,sans-serif}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:14px;border:0;background:none;font:600 16px Figtree,sans-serif;color:var(--mut);border-bottom:4px solid transparent}
+.tabs button.on{color:var(--brand);border-color:var(--brand)}
+.row{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;font:inherit;cursor:pointer}
+.row b{font-size:17px}.row span{display:block;color:var(--mut);font-size:14px}
+.row .tm{float:right;color:var(--brand);font-weight:600;font-size:14px}.row .late{color:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;background:#fff;border-radius:12px;padding:14px;border:1px solid var(--line)}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.photos img,.big img{width:100%;border-radius:10px;display:block;background:#dde3e8;cursor:zoom-in}
+img.zoom{position:fixed;inset:0;z-index:50;width:100vw!important;height:100vh;object-fit:contain;background:#000e;border-radius:0!important;cursor:zoom-out}
+.actions{display:flex;gap:10px;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:#fff;border-radius:12px;padding:14px;border:1px solid var(--line)}
+.stat b{font-size:28px;display:block;color:var(--brand)}.stat span{color:var(--mut);font-size:13px}
+.tw{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f6f8fa}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e4e9ee}
+.badge.Checked-in{background:#DCEEFF;color:#0759A8}.badge.Checked-out{background:#DCF0E3;color:#24633D}.badge.Rejected{background:#F7D9D3;color:#8F2B1B}
+.wide{max-width:900px}
+.stafftop{flex-wrap:wrap;gap:8px}.hb{display:flex;gap:8px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#0009;z-index:40;overflow:auto;padding:16px}
+.mpanel{max-width:900px;margin:0 auto;background:var(--bg);border-radius:14px;padding:16px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.cmp{grid-template-columns:1fr}}
+.xbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#edf6ff}
+.btn-delete{border:0;border-radius:7px;background:var(--bad);color:#fff;padding:8px 10px;font:600 13px Figtree,sans-serif;cursor:pointer}
+.btn-delete:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.brandline{font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.9}
+.staffbrand{display:flex;flex-direction:column;gap:2px}
+.staffbrand small{font-size:11px;letter-spacing:.04em;color:#DCEBFA}
+.login{text-align:center;padding-top:60px}
+/* ---------- Notifikasi (toast) ---------- */
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#fff;color:var(--ink);padding:12px 12px 12px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:min(92vw,480px);z-index:80;display:flex;gap:10px;align-items:flex-start;box-shadow:0 12px 32px #12395f33;border-left:5px solid var(--ok);font-size:15px}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast.bad{border-left-color:var(--bad)}#toast.info{border-left-color:var(--brand)}
+#toast .ti{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;background:var(--ok);margin-top:1px}
+#toast.bad .ti{background:var(--bad)}#toast.info .ti{background:var(--brand)}
+#toast .tm{flex:1;white-space:pre-line;line-height:1.4}
+#toast .tx{flex:none;border:0;background:none;color:var(--mut);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+/* ---------- Loading overlay (proses) ---------- */
+#busy{position:fixed;inset:0;background:rgba(241,245,249,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:70}
+#busy .bcard{background:#fff;border-radius:16px;padding:24px 28px 20px;min-width:230px;max-width:86vw;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 18px 50px #12395f2e;text-align:center;border-top:4px solid var(--brand)}
+#busy .bcard span{font-weight:600}
+#busy .bcard small{font-size:11px;letter-spacing:.08em;color:var(--mut)}
+.spin{width:40px;height:40px;border:4px solid #DCEBFA;border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* ---------- Pre-loader saat aplikasi dimuat ---------- */
+#boot{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1f91ff 0%,#0b63c9 100%);color:#fff;transition:opacity .35s,visibility .35s}
+#boot.out{opacity:0;visibility:hidden}
+#boot .bootin{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px}
+#boot .logo{width:76px;height:76px;border-radius:22px;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;font:700 38px Figtree,system-ui,sans-serif;box-shadow:0 12px 30px #0003;margin-bottom:10px;animation:pulse 1.6s ease-in-out infinite}
+#boot .bt{font:700 24px Figtree,system-ui,sans-serif;letter-spacing:.06em}
+#boot .bs{font-size:12px;letter-spacing:.12em;opacity:.9}
+#boot .bbar{width:180px;height:5px;border-radius:99px;background:#ffffff40;overflow:hidden;margin-top:18px;position:relative}
+#boot .bbar i{position:absolute;top:0;bottom:0;width:40%;border-radius:99px;background:#fff;animation:slide 1.1s ease-in-out infinite}
+#boot small{font-size:13px;opacity:.85;margin-top:6px}
+@keyframes slide{0%{left:-40%}100%{left:100%}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+/* ---------- Dialog internal aplikasi (pengganti alert/confirm/prompt) ---------- */
+.dlg .mpanel{max-width:440px;margin-top:10vh;box-shadow:0 20px 60px #0004}
+.dlg h2{margin-top:0}
+.dlg .dmsg{color:var(--ink);white-space:pre-line}
+.dlg.danger h2{color:var(--bad)}
+/* ---------- Tombol lihat password (eye) ---------- */
+.pwf{position:relative;display:block}
+.pwf input{padding-right:54px}
+.pwf .eye{position:absolute;right:6px;top:calc(50% + 3px);transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:8px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pwf .eye:hover{color:var(--brand);background:#1f91ff12}
+.pwf .eye:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.linkbtn{border:0;background:none;color:var(--brand);font:600 15px Figtree,sans-serif;cursor:pointer;padding:4px;text-decoration:underline}
+.linkbtn[disabled]{color:var(--mut);cursor:not-allowed;text-decoration:none}
+.otp{letter-spacing:10px;font-size:26px!important;text-align:center;font-weight:700}
+.fhint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.stafftop button[disabled]{opacity:.6;cursor:progress}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.bar i{transition:none}#boot .logo,#boot .bbar i{animation:none}}
+/* ---------- VIP Management / VIP Arrivals ---------- */
+.tabs.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tabs.scroll button{flex:1 0 auto;white-space:nowrap;padding:14px 12px}
+.badge.vip{background:#FFF1C7;color:#7A5300;letter-spacing:.03em}
+.row span.badge{display:inline-block;font-size:12px;color:#5B6875}
+.row span.badge.vip{color:#7A5300}
+.badge.Menunggu,.badge.Menunggu-Check-In{background:#FFF1C7;color:#7A5300}
+.badge.Dibatalkan{background:#ECEFF2;color:#5B6875}
+.badge.No,.badge.No-Show{background:#F7D9D3;color:#8F2B1B}
+.vsub{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.vgrp{font-size:13px;font-weight:700;color:var(--mut);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.vacts{display:flex;gap:8px;margin-top:10px}
+.vacts .btn{padding:11px 16px;font-size:15px;width:auto}
+.vsel{background:#F6FAFF;border:1.5px solid var(--brand);border-radius:12px;padding:12px 14px;margin-top:10px}
+.vsel b{font-size:17px}.vsel span{display:block;color:var(--mut);font-size:14px}
+.mini{border:0;border-radius:7px;background:var(--brand);color:#fff;padding:8px 10px;font:600 13px Figtree,sans-serif;cursor:pointer;margin:2px 0}
+.mini.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.mini.warn{background:var(--bad)}.mini.ok{background:var(--ok)}
+.mini[disabled]{opacity:.45;cursor:not-allowed}
+.mini:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.upd{font-size:13px;color:var(--mut);margin:10px 0 0}
+/* ---------- Logo perusahaan (proporsional, tidak terdistorsi) ---------- */
+.brandlogo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;padding:6px 10px;margin-bottom:10px}
+.brandlogo img{display:block;height:36px;width:auto;max-width:180px;object-fit:contain}
+.login .brandlogo{background:none;padding:0;margin-bottom:14px}
+.login .brandlogo img{height:64px;max-width:220px}
+.ticket .brandlogo{background:none;padding:0;margin-bottom:6px}
+.ticket .brandlogo img{height:48px;max-width:200px}
+.staffid{display:flex;align-items:center;gap:10px;min-width:0}
+.stafflogo{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:4px 8px;flex:none}
+.stafflogo img{display:block;height:28px;width:auto;max-width:120px;object-fit:contain}
+#boot .logo.img{width:auto;min-width:76px;max-width:240px;padding:10px 14px}
+#boot .logo.img img{display:block;height:56px;width:auto;max-width:212px;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="boot" role="status" aria-live="polite"><div class="bootin"><div class="logo" id="bootlogo">I</div><div class="bt">Inti Duta Surya</div>
+  <div class="bs">VISITOR MONITORING SYSTEM</div><div class="bbar"><i></i></div><small>Memuat aplikasi…</small></div></div>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="busy" hidden role="alert" aria-busy="true"><div class="bcard"><div class="spin"></div><span>Memproses…</span><small>IDS · VISITOR MONITORING SYSTEM</small></div></div>
+
+<script src="config.js"></script>
+<script>
+/* [GitHub Pages] Halaman dipilih dari parameter URL ?page=visitor|security|admin,
+   sama seperti doGet() di Apps Script (nilai lain / kosong -> visitor). */
+const PAGE = (() => {
+  let p = '';
+  try { p = new URLSearchParams(location.search).get('page') || ''; } catch (e) {}
+  return ['visitor', 'security', 'admin'].indexOf(p) > -1 ? p : 'visitor';
+})();
+// Logo TIDAK disisipkan ke HTML awal (agar halaman tetap ringan dan script pasti berjalan).
+// Logo diambil terpisah dari server (getLogo) setelah aplikasi berjalan, lalu dipasang ke semua tempat logo.
+let LOGO = '';
+const logoHtml = cls => LOGO ? `<div class="${cls}" data-logo><img src="${LOGO}" alt="Logo Inti Duta Surya"></div>`
+                             : `<div class="${cls}" data-logo hidden><img alt="Logo Inti Duta Surya"></div>`;
+function applyLogo() {
+  if (!LOGO) return;
+  document.querySelectorAll('[data-logo]').forEach(d => { const i = d.querySelector('img'); if (i && i.getAttribute('src') !== LOGO) i.src = LOGO; d.hidden = false; });
+  const b = document.getElementById('bootlogo');
+  if (b && !b.querySelector('img')) { b.classList.add('img'); b.innerHTML = '<img alt="Logo Inti Duta Surya">'; b.querySelector('img').src = LOGO; }
+}
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+/* [GitHub Pages] Pengganti google.script.run. Memanggil fungsi backend yang sama lewat doPost() Web App.
+   - Content-Type text/plain = "simple request" (tanpa preflight CORS), kompatibel dengan Apps Script.
+   - Hasil & pesan error sama seperti sebelumnya, jadi seluruh kode di bawah tidak perlu diubah. */
+const API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
+const call = (fn, ...a) => {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(API_URL))
+    return Promise.reject(new Error('Konfigurasi server belum diatur (config.js). Hubungi admin sistem.'));
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: a }),
+    redirect: 'follow',
+    credentials: 'omit'
+  }).catch(() => { throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.'); })
+    .then(r => r.text().then(t => {
+      let res = null;
+      try { res = JSON.parse(t); } catch (e) { res = null; }
+      if (!res || typeof res !== 'object') throw new Error('Respons server tidak valid (HTTP ' + r.status + '). Coba lagi atau hubungi admin sistem.');
+      if (res.ok !== true) throw new Error(res.error || 'Terjadi kesalahan pada server');
+      return res.data;
+    }));
+};
+const hhmm = s => s ? String(s).slice(11, 16) : '-';
+const bcls = s => String(s == null ? '' : s).replace(/[^A-Za-z0-9-]+/g, '-');               // status -> nama class badge
+const vipTag = r => r && r.VisitorType === 'VIP' ? ' <span class="badge vip">VIP</span>' : '';
+/* Nomor kendaraan (opsional) saat check-in: huruf besar, spasi dirapikan. Validasi akhir tetap di server. */
+const normPlate = v => String(v == null ? '' : v).toUpperCase().replace(/\s+/g, ' ').trim();
+const plateErr = p => p && (p.length > 15 || !/^[A-Z0-9][A-Z0-9 .\-]*$/.test(p))
+  ? 'Nomor kendaraan tidak valid. Gunakan huruf, angka, spasi, atau tanda hubung (maks. 15 karakter), contoh: B 1234 ABC' : '';
+const PLATE_FIELD = '<label>Nomor kendaraan (opsional)<input data-plate maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: B 1234 ABC"></label>';
+
+/* Notifikasi internal. bad: true = error, 'info' = informasi, kosong = berhasil. */
+function toast(m, bad) {
+  const t = $('#toast'), kind = bad === 'info' ? 'info' : bad ? 'bad' : 'ok';
+  t.innerHTML = `<span class="ti" aria-hidden="true">${kind === 'bad' ? '!' : kind === 'info' ? 'i' : '✓'}</span>
+    <span class="tm">${esc(m)}</span><button type="button" class="tx" aria-label="Tutup notifikasi">×</button>`;
+  t.className = 'show ' + kind;
+  $('.tx', t).onclick = () => { t.className = ''; };
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', kind === 'bad' ? 7000 : 3800);
+}
+/* Loading overlay untuk proses penting. Mendukung pemanggilan bertingkat; overlay selalu
+   ditutup di finally (berhasil maupun gagal). Hasil kosong (undefined) = gagal. */
+let busyDepth = 0;
+async function run(msg, fn) {
+  busyDepth++;
+  $('#busy span').textContent = msg; $('#busy').hidden = false;
+  try { return await fn(); }
+  catch (e) {
+    toast(e.message, true);
+    if (/Sesi habis/.test(e.message)) { try { sessionStorage.clear(); } catch (_) {} setTimeout(() => location.reload(), 1200); }
+  } finally {
+    busyDepth = Math.max(0, busyDepth - 1);
+    if (!busyDepth) $('#busy').hidden = true;
+  }
+}
+const isBusy = () => !$('#busy').hidden;
+// Cegah double submission lewat keyboard (Enter/Spasi) selama proses berjalan; klik sudah tertutup overlay.
+document.addEventListener('keydown', e => {
+  if (isBusy() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+
+/* ---------- Pre-loader awal ---------- */
+function bootDone() {
+  const b = $('#boot'); if (!b || b.classList.contains('out')) return;
+  b.classList.add('out'); setTimeout(() => b.remove(), 450);
+}
+setTimeout(bootDone, 20000);            // pengaman: pre-loader tidak pernah tertahan selamanya
+/* Muat logo terpisah; gagal memuat logo tidak mengganggu aplikasi. */
+call('getLogo').then(u => { if (typeof u === 'string' && /^data:image\//.test(u)) { LOGO = u; applyLogo(); } }).catch(() => {});
+
+/* ---------- Tombol lihat / sembunyikan password (otomatis untuk SEMUA input password) ---------- */
+const EYE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
+function setPwVisible(inp, show) {
+  inp.type = show ? 'text' : 'password';
+  const b = inp.parentNode && inp.parentNode.querySelector('.eye'); if (!b) return;
+  b.innerHTML = show ? EYE_OFF : EYE;
+  b.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+  b.setAttribute('aria-pressed', show ? 'true' : 'false');
+  b.title = show ? 'Sembunyikan password' : 'Tampilkan password';
+}
+function enhancePw(root) {
+  (root || document).querySelectorAll('input[type=password]:not([data-pw])').forEach(inp => {
+    inp.dataset.pw = '1';
+    const w = document.createElement('span'); w.className = 'pwf';
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'eye';   // type=button: tidak memicu submit
+    w.appendChild(b); setPwVisible(inp, false);
+    b.addEventListener('mousedown', e => e.preventDefault());                          // fokus tetap di input
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); setPwVisible(inp, inp.type === 'password'); inp.focus(); });
+  });
+}
+new MutationObserver(() => enhancePw(document)).observe(document.body, { childList: true, subtree: true });
+
+/* ---------- Dialog internal (pengganti alert / confirm / prompt) ---------- */
+function dialog_(o, body, getValue) {
+  return new Promise(res => {
+    const m = el(`<div class="modal dlg ${o.danger ? 'danger' : ''}" role="dialog" aria-modal="true"><div class="mpanel">
+      <h2>${esc(o.title || 'Konfirmasi')}</h2>${o.message ? `<p class="dmsg">${esc(o.message)}</p>` : ''}${o.html || ''}${body || ''}
+      <p class="fhint" data-err style="color:var(--bad)" hidden></p>
+      <div class="actions">${o.cancel === false ? '' : `<button type="button" class="btn ghost" data-no>${esc(o.cancel || 'Batal')}</button>`}
+        <button type="button" class="btn ${o.danger ? 'warn' : o.tone === 'ok' ? 'ok' : ''}" data-yes>${esc(o.ok || 'OK')}</button></div></div></div>`);
+    document.body.appendChild(m); enhancePw(m);
+    const prevFocus = document.activeElement;
+    const close = v => { document.removeEventListener('keydown', onKey, true); m.remove(); try { prevFocus && prevFocus.focus(); } catch (e) {} res(v); };
+    const yes = () => {
+      const v = getValue ? getValue(m) : true;
+      if (v && v.error) { const er = $('[data-err]', m); er.textContent = v.error; er.hidden = false; return; }
+      close(getValue ? v.value : true);
+    };
+    const onKey = e => {
+      const all = document.querySelectorAll('.dlg');
+      if (!document.body.contains(m) || isBusy() || all[all.length - 1] !== m) return;   // hanya dialog teratas
+      if (e.key === 'Escape') { e.preventDefault(); close(getValue ? null : false); }
+      else if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && !e.target.matches('button')) { e.preventDefault(); yes(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    $('[data-yes]', m).onclick = yes;
+    if ($('[data-no]', m)) $('[data-no]', m).onclick = () => close(getValue ? null : false);
+    m.addEventListener('click', e => { if (e.target === m && o.cancel !== false) close(getValue ? null : false); });
+    if (o.after) o.after(m);
+    const f = $('input,textarea', m) || $('[data-yes]', m); f.focus();
+  });
+}
+/* uiConfirm({title, message, ok, cancel, danger}) -> true / false */
+function uiConfirm(o) { return dialog_(o); }
+/* uiAlert({title, message}) -> true */
+function uiAlert(o) { return dialog_(Object.assign({ cancel: false, ok: 'Mengerti' }, o)); }
+/* uiPrompt({title, message, label, value, placeholder, multiline, type, required, reveal, minLength}) -> string / null */
+function uiPrompt(o) {
+  const field = o.multiline
+    ? `<textarea data-in placeholder="${esc(o.placeholder || '')}">${esc(o.value || '')}</textarea>`
+    : `<input data-in type="${o.type === 'password' ? 'password' : 'text'}" value="${esc(o.value || '')}" placeholder="${esc(o.placeholder || '')}" autocomplete="${o.type === 'password' ? 'new-password' : 'off'}">`;
+  return dialog_(Object.assign({}, o, {
+    after: m => { if (o.reveal) setPwVisible($('[data-in]', m), true); }
+  }), `<label style="margin-top:4px">${esc(o.label || '')}${field}</label>`, m => {
+    const v = $('[data-in]', m).value;
+    if (o.required && !v.trim()) return { error: (o.label || 'Isian') + ' wajib diisi' };
+    if (o.minLength && v.length < o.minLength) return { error: 'Minimal ' + o.minLength + ' karakter' };
+    return { value: v };
+  });
+}
+
+/* ---------- Thumbnail untuk Excel ---------- */
+const thumb = (d, max = 240) => new Promise(ok => {
+  const im = new Image();
+  im.onload = () => {
+    const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    const land = im.width >= im.height;
+    ok({ d: c.toDataURL('image/jpeg', .7), w: land ? 100 : Math.round(100 * im.width / im.height), h: land ? Math.round(100 * im.height / im.width) : 100 });
+  };
+  im.onerror = () => ok(null);
+  im.src = d;
+});
+
+/* ---------- Foto: kamera + kompres otomatis ---------- */
+function shrink(file, max = 1280) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .72));
+    };
+    im.onerror = () => no(new Error('Foto tidak bisa dibaca'));
+    im.src = u;
+  });
+}
+function photoField(box, { capture, multiple, addLabel }) {
+  const imgs = [];
+  box.innerHTML = `<div class="thumbs"></div><label class="btn ghost" style="margin:0"><input type="file" accept="image/*" capture="${capture}" hidden><span>${addLabel}</span></label>`;
+  const inp = $('input', box), th = $('.thumbs', box), lab = $('span', box);
+  const draw = () => {
+    th.innerHTML = '';
+    imgs.forEach((d, i) => {
+      const w = el(`<div class="th"><img alt="Foto ${i + 1}" src="${d}"><button type="button" aria-label="Hapus foto">×</button></div>`);
+      $('button', w).onclick = () => { imgs.splice(i, 1); draw(); };
+      th.appendChild(w);
+    });
+    box.classList.toggle('has', imgs.length > 0);
+    lab.textContent = imgs.length ? (multiple ? 'Tambah foto lagi' : 'Ulangi foto') : addLabel;
+  };
+  inp.onchange = async () => {
+    try { for (const f of inp.files) { const d = await shrink(f); if (!multiple) imgs.length = 0; imgs.push(d); } }
+    catch (e) { toast(e.message, true); }
+    inp.value = ''; draw();
+  };
+  return { get: () => imgs.slice() };
+}
+document.addEventListener('click', e => {   // ketuk foto = perbesar
+  if (e.target.matches('.photos img,.big img')) e.target.classList.toggle('zoom');
+  else if (e.target.matches('img.zoom')) e.target.classList.remove('zoom');
+});
+
+/**
+ * Menghasilkan foto KTP baru dengan watermark yang sudah menyatu
+ * ke dalam piksel gambar.
+ */
+function watermarkKtp(dataUrl, visitorId, createdAt) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        const minSide = Math.min(w, h);
+        const fontSize = Math.max(12, Math.round(minSide * 0.035));
+
+        // Gambar foto asli.
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Watermark diagonal berulang di seluruh gambar.
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(-Math.PI / 6);
+
+        ctx.font = `600 ${fontSize}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(31, 145, 255, 0.28)';
+
+        const watermarkText =
+          `IDS • ${visitorId} • KHUSUS ADMINISTRASI KUNJUNGAN`;
+
+        const textWidth = ctx.measureText(watermarkText).width;
+        const diagonal = Math.sqrt(w * w + h * h);
+        const gapX = textWidth + fontSize * 2;
+        const gapY = fontSize * 3.2;
+
+        for (let y = -diagonal; y <= diagonal; y += gapY) {
+          for (let x = -diagonal; x <= diagonal; x += gapX) {
+            ctx.fillText(watermarkText, x, y);
+          }
+        }
+
+        ctx.restore();
+
+        // Strip informasi di bagian bawah.
+        const stripH = Math.max(44, Math.round(h * 0.14));
+        const infoFont = Math.max(11, Math.round(minSide * 0.032));
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+        ctx.fillRect(0, h - stripH, w, stripH);
+
+        ctx.fillStyle = '#12395F';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `600 ${infoFont}px Arial, sans-serif`;
+
+        const pad = Math.max(8, Math.round(w * 0.025));
+        ctx.fillText(
+          `ID Visitor: ${visitorId}`,
+          pad,
+          h - stripH + infoFont + 3,
+          w - pad * 2
+        );
+
+        ctx.font = `${Math.max(10, Math.round(infoFont * 0.9))}px Arial, sans-serif`;
+        ctx.fillText(
+          `Waktu: ${createdAt} WIB`,
+          pad,
+          h - 7,
+          w - pad * 2
+        );
+
+        // Ekspor sebagai JPEG agar dapat disimpan oleh saveImg_().
+        resolve(canvas.toDataURL('image/jpeg', 0.92));
+      } catch (err) {
+        reject(new Error('Watermark tanda pengenal gagal dibuat: ' + err.message));
+      }
+    };
+
+    img.onerror = () => {
+      reject(new Error('Foto tanda pengenal gagal dibaca. Silakan ambil foto ulang.'));
+    };
+
+    img.src = dataUrl;
+  });
+}
+
+/* =====================  HALAMAN VISITOR  ===================== */
+async function visitor() {
+  const init = await call('getInit');
+  let step = 1, purpose = '';
+  const idTypes = init.idTypes || ['KTP', 'Paspor', 'SIM', 'ID Perusahaan', 'Kartu Pelajar/Mahasiswa', 'Lainnya'];
+  app.innerHTML = `
+  <header class="top"><div class="in">${logoHtml('brandlogo')}<div class="brandline">VISITOR MONITORING SYSTEM</div><h1>Inti Duta Surya</h1>
+    <p>Isi data singkat ini sebelum masuk ke lingkungan Inti Duta Surya.</p>
+    <div class="bar"><i></i></div><div class="stepno"></div></div></header>
+  <main>
+    <section data-s="1"><h2>Siapa Anda?</h2>
+      <label>Nomor HP<input id="phone" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
+      <label>Nama lengkap<input id="name" autocomplete="name"></label>
+      <label>Perusahaan / instansi<input id="company" autocomplete="organization"></label></section>
+    <section data-s="2"><h2>Keperluan kunjungan</h2>
+      <label>Bertemu dengan<input id="host" list="hosts" autocomplete="off" placeholder="Ketik untuk mencari nama"></label>
+      <datalist id="hosts">${init.hosts.map(h => `<option value="${esc(h)}">`).join('')}</datalist>
+      <label>Tujuan kunjungan</label>
+      <div class="chips" id="purposes">${init.purposes.map(p => `<button type="button" class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      <label>Catatan (opsional)<textarea id="notes"></textarea></label></section>
+    <section data-s="3"><h2>Foto verifikasi</h2>
+      <div class="pf" id="selfieBox"><b>Foto wajah</b><small>Hadap kamera, pastikan wajah terlihat jelas.</small><div id="selfie"></div></div>
+      <div class="pf" id="ktpBox"><b>Foto tanda pengenal</b><small>Pilih jenis tanda pengenal, lalu letakkan di permukaan datar dan pastikan semua teks terbaca.<br><b>Perhatian! Untuk mencegah penyalahgunaan tanda pengenal, foto yang diunggah akan diberi tanda air secara otomatis.</b></small>
+        <label style="margin:12px 0 10px">Jenis tanda pengenal<select id="idtype"><option value="">— Pilih jenis tanda pengenal —</option>${idTypes.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</select></label>
+        <div id="ktp"></div></div>
+      <label class="check"><input type="checkbox" id="agree"><span>Saya setuju data dan foto saya digunakan untuk keperluan keamanan kunjungan.</span></label></section>
+  </main>
+  <footer class="nav"><div class="in"><button class="btn ghost" id="back">Kembali</button><button class="btn" id="next">Lanjut</button></div></footer>`;
+
+  const selfie = photoField($('#selfie'), { capture: 'user', multiple: false, addLabel: 'Ambil foto wajah' });
+  const ktp = photoField($('#ktp'), { capture: 'environment', multiple: false, addLabel: 'Ambil foto tanda pengenal' });
+  const sync = () => { $('#selfieBox').classList.toggle('has', selfie.get().length > 0); $('#ktpBox').classList.toggle('has', ktp.get().length > 0); };
+  setInterval(sync, 400);
+
+  $('#purposes').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    purpose = b.dataset.p;
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+  };
+  $('#phone').onblur = async () => {
+    try {
+      const r = await call('lookup', $('#phone').value);
+      if (r.name && !$('#name').value) { $('#name').value = r.name; $('#company').value = r.company || ''; toast('Selamat datang kembali, ' + r.name); }
+    } catch (e) {}
+  };
+
+  const show = () => {
+    app.querySelectorAll('section[data-s]').forEach(s => s.hidden = +s.dataset.s !== step);
+    $('.bar i').style.width = (step / 3 * 100) + '%';
+    $('.stepno').textContent = 'Langkah ' + step + ' dari 3';
+    $('#back').hidden = step === 1;
+    $('#next').textContent = step === 3 ? 'Kirim data' : 'Lanjut';
+    window.scrollTo(0, 0);
+  };
+  const check = () => {
+    if (step === 1) {
+      if (!$('#name').value.trim()) return 'Nama lengkap wajib diisi';
+      if ($('#phone').value.replace(/\D/g, '').length < 8) return 'Nomor HP belum lengkap';
+      if (!$('#company').value.trim()) return 'Isi perusahaan atau instansi Anda';
+    }
+    if (step === 2) {
+      if (!$('#host').value.trim()) return 'Isi nama orang yang akan Anda temui';
+      if (!purpose) return 'Pilih tujuan kunjungan';
+    }
+    if (step === 3) {
+      if (!selfie.get().length) return 'Foto wajah belum diambil';
+      if (!$('#idtype').value) return 'Pilih jenis tanda pengenal';
+      if (!ktp.get().length) return 'Foto tanda pengenal belum diambil';
+      if (!$('#agree').checked) return 'Centang persetujuan untuk melanjutkan';
+    }
+    return '';
+  };
+  $('#back').onclick = () => { step--; show(); };
+  let sending = false;                     // cegah pengiriman ganda (klik berulang)
+  $('#next').onclick = async () => {
+  if (sending) return;
+  // Validasi langkah yang sedang dibuka.
+  const error = check();
+  if (error) return toast(error, true);
+
+  // Langkah 1 dan 2: lanjutkan ke langkah berikutnya.
+  if (step < 3) {
+    step++;
+    show();
+    return;
+  }
+
+  // Langkah 3: siapkan ID Visitor dan timestamp.
+  sending = true; $('#next').disabled = true; $('#back').disabled = true;
+  try {
+  const reservation = await run(
+    'Menyiapkan pendaftaran…',
+    () => call('reserveVisit')
+  );
+  if (!reservation) return;
+
+  // Buat watermark pada foto KTP.
+  let watermarkedKtp;
+
+  try {
+    watermarkedKtp = await watermarkKtp(
+      ktp.get()[0],
+      reservation.id,
+      reservation.createdAt
+    );
+  } catch (e) {
+    toast(e.message, true);
+    return;
+  }
+
+  // Kirim data pengunjung ke server.
+  const r = await run('Mengirim data…', () =>
+    call('submitVisit', {
+      name: $('#name').value,
+      phone: $('#phone').value,
+      company: $('#company').value,
+      host: $('#host').value,
+      purpose: purpose,
+      notes: $('#notes').value,
+      selfie: selfie.get()[0],
+      ktp: watermarkedKtp,
+      idType: $('#idtype').value
+    }, reservation.token)
+  );
+
+  if (!r) return;
+
+  // Tampilkan ID Visitor setelah pendaftaran berhasil.
+  app.innerHTML = `
+    <main>
+      <div class="ticket">
+        ${logoHtml('brandlogo')}
+        <p><b>Visitor Monitoring System</b><br>Inti Duta Surya</p>
+        <div class="code">${esc(r.id)}</div>
+        <p style="margin-top:14px">
+          Tunjukkan kode ini kepada security untuk verifikasi dan check-in.
+        </p>
+      </div>
+      <button class="btn ghost" style="margin-top:18px"
+        onclick="location.reload()">
+        Daftarkan tamu lain
+      </button>
+    </main>`;
+
+  // Reset otomatis untuk mode kiosk.
+  setTimeout(() => location.reload(), 90000);
+  } finally {
+    sending = false;
+    if ($('#next')) { $('#next').disabled = false; $('#back').disabled = false; }
+  }
+  };
+  show();
+  bootDone();
+}
+
+/* =====================  LOGIN STAF  ===================== */
+function logout(tok) {
+  call('logout', tok).catch(() => {}).then(() => { try { sessionStorage.clear(); } catch (e) {} location.reload(); });
+}
+function staffHeader(title, extra) {
+  return `<div class="stafftop"><div class="staffid">${logoHtml('stafflogo')}<div class="staffbrand"><small>VISITOR MONITORING SYSTEM · Inti Duta Surya</small><b>${title}</b></div></div><span class="hb">${extra || ''}<button id="acct">Ganti password</button><button id="lo">Keluar</button></span></div>`;
+}
+function wireHeader(tok) { $('#acct').onclick = () => passwordDialog(tok); $('#lo').onclick = () => logout(tok); }
+function passwordDialog(tok) {
+  const m = el(`<div class="modal"><div class="mpanel" style="max-width:420px;margin-top:8vh"><h2 style="margin-top:0">Ganti password</h2>
+    <label>Password saat ini<input id="pw0" type="password" autocomplete="current-password"></label>
+    <label>Password baru (minimal 8 karakter)<input id="pw1" type="password" autocomplete="new-password"></label>
+    <label>Ulangi password baru<input id="pw2" type="password" autocomplete="new-password"></label>
+    <div class="actions"><button class="btn ghost" id="pc">Batal</button><button class="btn" id="ps">Simpan</button></div></div></div>`);
+  document.body.appendChild(m);
+  enhancePw(m);                                       // tombol lihat password
+  $('#pc', m).onclick = () => m.remove();
+  $('#ps', m).onclick = async () => {
+    const a = $('#pw0', m).value, b = $('#pw1', m).value, c = $('#pw2', m).value;
+    if (b.length < 8) return toast('Password baru minimal 8 karakter', true);
+    if (b !== c) return toast('Ulangi password baru dengan sama persis', true);
+    const r = await run('Menyimpan…', () => call('changePassword', tok, a, b)); if (!r) return;
+    toast('Password diganti. Silakan login kembali.');
+    setTimeout(() => logout(tok), 1200);
+  };
+  $('#pw0', m).focus();
+}
+
+function loginScreen(role) {
+  return new Promise(res => {
+    let last = ''; try { last = localStorage.getItem('last_user') || ''; } catch (e) {}
+    app.innerHTML = `<main class="login">${logoHtml('brandlogo')}<div class="brandline" style="color:var(--brand-dark)">VISITOR MONITORING SYSTEM</div><h1>Inti Duta Surya</h1><h2>${role === 'admin' ? 'Admin' : 'Security'}</h2><p>Masuk dengan akun Anda</p>
+      <label style="text-align:left">Username<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(last)}"></label>
+      <label style="text-align:left">Password<input id="lp" type="password" autocomplete="current-password"></label>
+      <button class="btn" id="go" style="margin-top:18px">Masuk</button>
+      <p style="margin-top:16px;font-size:14px"><button type="button" class="linkbtn" id="forgot">Lupa password?</button><br>
+        Reset lewat kode OTP ke email akun Anda, atau minta admin untuk mereset.</p></main>`;
+    enhancePw(app);
+    bootDone();
+    let sending = false;
+    const go = async () => {
+      if (sending) return;                                   // cegah login ganda
+      const u = $('#lu').value.trim(), p = $('#lp').value;
+      if (!u || !p) return toast('Isi username dan password', true);
+      sending = true;
+      try {
+        const r = await run('Memeriksa…', () => call('login', u, p, role)); if (!r) return;
+        try { sessionStorage.setItem('tok_' + role, r.tok); localStorage.setItem('last_user', u); } catch (e) {}
+        res(r);
+      } finally { sending = false; }
+    };
+    $('#go').onclick = go;
+    $('#lp').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });   // jangan return false: itu memblokir ketikan
+    $('#lu').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lp').focus(); });
+    $('#forgot').onclick = async () => {
+      const r = await forgotDialog();
+      if (r && r.username) {
+        $('#lu').value = r.username; $('#lp').value = ''; $('#lp').focus();
+        toast('Password berhasil diubah. Silakan masuk dengan password baru.');
+      }
+    };
+    (last ? $('#lp') : $('#lu')).focus();
+  });
+}
+
+/* =====================  LUPA PASSWORD (OTP EMAIL)  =====================
+   Langkah: 1) email  2) kode OTP 6 digit  3) password baru. Semua verifikasi di backend. */
+function forgotDialog() {
+  return new Promise(res => {
+    let step = 1, email = '', resetToken = '', expAt = 0, resendAt = 0, tick = null;
+    const m = el(`<div class="modal dlg" role="dialog" aria-modal="true"><div class="mpanel" style="max-width:460px">
+      <h2>Lupa password</h2><div data-body></div>
+      <div class="actions"><button type="button" class="btn ghost" data-no>Batal</button><button type="button" class="btn" data-yes></button></div></div></div>`);
+    document.body.appendChild(m);
+    const body = $('[data-body]', m), yes = $('[data-yes]', m);
+    const close = v => { clearInterval(tick); document.removeEventListener('keydown', onKey, true); m.remove(); res(v); };
+    const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const timers = () => {
+      if (step !== 2) return;
+      const now = Date.now(), left = Math.max(0, Math.ceil((expAt - now) / 1000)), wait = Math.max(0, Math.ceil((resendAt - now) / 1000));
+      const ex = $('[data-exp]', m), rs = $('[data-resend]', m); if (!ex || !rs) return;
+      ex.textContent = left ? 'Kode berlaku ' + mmss(left) + ' lagi.' : 'Kode sudah kedaluwarsa. Minta kode baru.';
+      ex.style.color = left ? '' : 'var(--bad)';
+      rs.disabled = wait > 0;
+      rs.textContent = wait > 0 ? 'Kirim ulang kode (' + wait + ' dtk)' : 'Kirim ulang kode';
+    };
+    const draw = () => {
+      if (step === 1) {
+        body.innerHTML = `<p class="dmsg">Masukkan email yang terdaftar pada akun Anda. Kami akan mengirim kode OTP 6 digit.</p>
+          <label>Email akun<input data-email type="email" autocomplete="email" inputmode="email" value="${esc(email)}" placeholder="nama@perusahaan.com"></label>`;
+        yes.textContent = 'Kirim kode OTP';
+      } else if (step === 2) {
+        body.innerHTML = `<p class="dmsg">Jika <b>${esc(email)}</b> terdaftar pada akun aktif, kode OTP telah dikirim ke email tersebut. Periksa juga folder spam.</p>
+          <label>Kode OTP<input data-otp class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+          <p class="fhint" data-exp></p>
+          <p class="fhint"><button type="button" class="linkbtn" data-resend>Kirim ulang kode</button> · <button type="button" class="linkbtn" data-change>Ganti email</button></p>`;
+        yes.textContent = 'Verifikasi kode';
+        $('[data-otp]', m).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+        $('[data-resend]', m).onclick = () => send(true);
+        $('[data-change]', m).onclick = () => { step = 1; draw(); };
+        timers();
+      } else {
+        body.innerHTML = `<p class="dmsg">Kode terverifikasi. Buat password baru (minimal 8 karakter, tidak sama dengan username).</p>
+          <label>Password baru<input data-p1 type="password" autocomplete="new-password"></label>
+          <label>Ulangi password baru<input data-p2 type="password" autocomplete="new-password"></label>`;
+        yes.textContent = 'Simpan password baru';
+        enhancePw(body);
+      }
+      const f = $('input', body); if (f) f.focus();
+    };
+    const send = async (again) => {
+      const v = again ? email : ($('[data-email]', m).value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v)) return toast('Masukkan alamat email yang valid', true);
+      const r = await run('Mengirim kode OTP…', () => call('requestPasswordOtp', v)); if (!r) return;
+      email = v; expAt = Date.now() + r.ttl * 1000; resendAt = Date.now() + r.resendIn * 1000;
+      if (step !== 2) { step = 2; draw(); } else timers();
+      toast(r.message, 'info');
+    };
+    const verify = async () => {
+      const code = ($('[data-otp]', m).value || '').trim();
+      if (!/^\d{6}$/.test(code)) return toast('Masukkan 6 digit kode OTP', true);
+      const r = await run('Memverifikasi kode…', () => call('verifyPasswordOtp', email, code));
+      if (!r) { const o = $('[data-otp]', m); if (o) { o.value = ''; o.focus(); } return; }
+      resetToken = r.resetToken; step = 3; draw();
+    };
+    const save = async () => {
+      const a = $('[data-p1]', m).value, b = $('[data-p2]', m).value;
+      if (a.length < 8) return toast('Password baru minimal 8 karakter', true);
+      if (a !== b) return toast('Ulangi password baru dengan sama persis', true);
+      const r = await run('Menyimpan password baru…', () => call('resetPasswordWithOtp', resetToken, a)); if (!r) return;
+      resetToken = ''; close(r);
+    };
+    const act = () => { if (isBusy()) return; step === 1 ? send(false) : step === 2 ? verify() : save(); };
+    const onKey = e => {
+      if (isBusy()) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(null); }
+      else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); act(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    yes.onclick = act;
+    $('[data-no]', m).onclick = () => close(null);
+    tick = setInterval(timers, 1000);
+    draw();
+  });
+}
+async function staff(role) {
+  let tok = null, me = null;
+  try { tok = sessionStorage.getItem('tok_' + role); } catch (e) {}
+  if (tok) { try { me = await call('ping', tok); } catch (e) { tok = null; } }
+  if (!tok) { me = await loginScreen(role); tok = me.tok; }
+  role === 'admin' ? adminView(tok, me) : securityView(tok, me);
+}
+
+/* =====================  HALAMAN SECURITY  ===================== */
+function securityView(tok, me) {
+  let tab = 'queue', data = { queue: [], inside: [] }, timer;
+  // Data menu VIP Arrivals (diperbarui otomatis tiap 30 detik)
+  let vip = { today: '', serverTime: '', todayList: [], overdue: [], upcoming: [], inside: [], done: [] }, vipTimer, vipLoaded = false;
+  // Status sinkronisasi: seq mencegah respons lama menimpa data yang lebih baru; refreshing mencegah request ganda.
+  let listLoaded = false, seqL = 0, seqV = 0, refreshing = false, lastSync = '', curDet = null;
+  const clock = () => new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  app.innerHTML = `${staffHeader('Security: ' + esc(me.name), '<button id="rf">Segarkan</button>')}
+    <nav class="tabs scroll"><button data-t="queue"></button><button data-t="inside"></button><button data-t="vip"></button></nav>
+    <div class="wrap" id="list-wrap"><input id="q" type="search" placeholder="Cari nama atau kode tiket"><div id="list" style="margin-top:12px"></div></div>
+    <div class="wrap" id="detail" hidden></div>`;
+
+  const vipActive = () => vip.todayList.length + vip.overdue.length + vip.inside.length;
+  const draw = () => {
+    document.querySelectorAll('.tabs button').forEach(b => {
+      b.classList.toggle('on', b.dataset.t === tab);
+      b.textContent = b.dataset.t === 'vip' ? 'VIP Arrivals (' + vipActive() + ')'
+        : (b.dataset.t === 'queue' ? 'Antrean' : 'Di dalam') + ' (' + data[b.dataset.t].length + ')';
+    });
+    if (tab === 'vip') return drawVip();
+    const q = $('#q').value.toLowerCase();
+    const rows = data[tab].filter(r => !q || (r.Nama + ' ' + r.ID + ' ' + r.Perusahaan).toLowerCase().includes(q));
+    $('#list').innerHTML = rows.length ? rows.map(r => {
+      const old = tab === 'inside' && r.CheckIn && r.CheckIn.slice(0, 10) !== new Date().toLocaleDateString('sv');
+      return `<button class="row" data-id="${esc(r.ID)}"><span class="tm ${old ? 'late' : ''}">${tab === 'inside' ? (old ? 'Belum checkout! ' : 'Masuk ') + hhmm(r.CheckIn) : hhmm(r.Dibuat)}</span>
+        <b>${esc(r.Nama)}</b>${vipTag(r)}<span>${esc(r.Perusahaan)} · bertemu ${esc(r.Bertemu)}</span><span>${esc(r.Tujuan)} · ${esc(r.ID)}</span></button>`;
+    }).join('') : `<div class="empty">${!listLoaded ? 'Memuat data…' : tab === 'queue' ? 'Belum ada tamu menunggu.' : 'Tidak ada tamu di dalam.'}</div>`;
+    if (lastSync) $('#list').insertAdjacentHTML('beforeend', `<p class="upd">Diperbarui ${esc(lastSync)} · otomatis setiap 20 detik, atau tekan Segarkan.</p>`);
+  };
+
+  /* ----- VIP Arrivals: hanya Check-In / Check-Out (tanpa selfie, KTP, foto barang) ----- */
+  function drawVip() {
+    if (!vipLoaded) { $('#list').innerHTML = '<div class="empty">Memuat data VIP…</div>'; return; }
+    const q = $('#q').value.toLowerCase();
+    const match = r => !q || (r.Nama + ' ' + r.ID + ' ' + r.Perusahaan + ' ' + r.Bertemu + ' ' + r.Jabatan).toLowerCase().includes(q);
+    const card = (r, kind) => {
+      const sched = (r.SchedDate || '-') + (r.SchedTime ? ' ' + r.SchedTime : '');
+      const right = kind === 'inside' ? 'Masuk ' + hhmm(r.CheckIn) : kind === 'done' ? 'Keluar ' + hhmm(r.CheckOut)
+        : (r.SchedTime ? 'Jadwal ' + r.SchedTime : 'Jam fleksibel');
+      const act = kind === 'inside' ? `<button type="button" class="btn ok" data-vip-act="out" data-id="${esc(r.ID)}">Check-Out</button>`
+        : kind === 'done' ? '' : `<button type="button" class="btn ok" data-vip-act="in" data-id="${esc(r.ID)}">Check-In</button>`;
+      return `<div class="row" data-id="${esc(r.ID)}" tabindex="0"><span class="tm ${kind === 'overdue' ? 'late' : ''}">${esc(right)}</span>
+        <b>${esc(r.Nama)}</b>${vipTag(r)}
+        <span>${r.Jabatan ? esc(r.Jabatan) + ' · ' : ''}${esc(r.Perusahaan)}</span>
+        <span>PIC: ${esc(r.Bertemu)} · ${esc(r.Tujuan)}</span>
+        <span>${esc(r.ID)} · Jadwal ${esc(sched)}${r.RegMode === 'Mendadak' ? ' · Kedatangan mendadak' : ''}</span>
+        ${act ? `<div class="vacts">${act}</div>` : ''}</div>`;
+    };
+    const groups = [
+      ['todayList', 'Dijadwalkan hari ini — menunggu check-in', 'today'],
+      ['overdue', 'Terlewat jadwal — belum check-in', 'overdue'],
+      ['inside', 'VIP sedang di dalam', 'inside'],
+      ['upcoming', 'Jadwal 7 hari ke depan', 'upcoming'],
+      ['done', 'Sudah check-out hari ini', 'done']
+    ];
+    let html = '';
+    groups.forEach(([key, title, kind]) => {
+      const rows = (vip[key] || []).filter(match);
+      if (!rows.length) return;
+      html += `<div class="vgrp">${title} (${rows.length})</div>` + rows.map(r => card(r, kind)).join('');
+    });
+    $('#list').innerHTML = (html || `<div class="empty">${q ? 'Tidak ada VIP yang cocok.' : 'Belum ada kunjungan VIP terdaftar.'}</div>`) +
+      `<p class="upd">Diperbarui ${esc(hhmm(vip.serverTime))} WIB · otomatis setiap 30 detik. VIP didaftarkan oleh Admin; security hanya mencatat Check-In dan Check-Out.</p>`;
+  }
+  const refreshVip = async (quiet) => {
+    const my = ++seqV;
+    try { const d = await call('vipArrivals', tok); if (my === seqV) { vip = d; vipLoaded = true; draw(); } return true; }
+    catch (e) { if (!quiet) toast(e.message, true); if (/Sesi/.test(e.message)) location.reload(); }
+  };
+  async function vipAction(act, id, rec) {
+    const all = [].concat(vip.todayList, vip.overdue, vip.upcoming, vip.inside);
+    const r = rec || all.find(x => x.ID === id) || { ID: id, Nama: id };
+    let msg = 'Catat ' + (act === 'in' ? 'kedatangan' : 'kepulangan') + ' VIP sekarang?\n\n' + r.Nama + ' (' + id + ')' + (r.Perusahaan ? '\n' + r.Perusahaan : '');
+    if (act === 'in' && r.SchedDate && vip.today && r.SchedDate !== vip.today) msg += '\n\nPerhatian: jadwal kunjungan tercatat ' + r.SchedDate + '.';
+    let plate = '';
+    if (act === 'in') {
+      // Check-In VIP: konfirmasi + input Nomor Kendaraan (opsional; boleh dikosongkan)
+      const v = await dialog_({ title: 'Check-In VIP', message: msg, ok: 'Ya, Check-In', tone: 'ok' }, PLATE_FIELD, m => {
+        const p = normPlate($('[data-plate]', m).value), er = plateErr(p);
+        return er ? { error: er } : { value: { plate: p } };
+      });
+      if (!v) return false;
+      plate = v.plate;
+    } else if (!(await uiConfirm({ title: 'Check-Out VIP', message: msg, ok: 'Ya, Check-Out', tone: 'ok' }))) return false;
+    const res = await run('Menyimpan…', () => act === 'in' ? call('vipCheckIn', tok, id, plate) : call('vipCheckOut', tok, id));
+    if (!res) { refreshVip(true); return false; }
+    toast((act === 'in' ? 'Check-In' : 'Check-Out') + ' VIP ' + r.Nama + ' tercatat pukul ' + hhmm(res.time));
+    await Promise.all([refreshVip(true), refresh(true)]);
+    return true;
+  }
+  function vipDetail(v) {
+    const act = v.Status === 'Menunggu Check-In' ? `<button class="btn ok" id="vact" data-a="in">Check-In VIP</button>`
+      : v.Status === 'Checked-in' ? `<button class="btn ok" id="vact" data-a="out">Check-Out VIP</button>` : '';
+    $('#detail').innerHTML = `<button class="btn ghost" id="bk" style="width:auto;padding:10px 16px">← Kembali</button>
+      <h2 style="margin-top:14px">${esc(v.Nama)}${vipTag(v)} <span class="badge ${esc(bcls(v.Status))}">${esc(v.Status)}</span></h2>
+      <dl class="kv"><dt>Kode</dt><dd>${esc(v.ID)}</dd><dt>Instansi</dt><dd>${esc(v.Perusahaan)}</dd><dt>Jabatan</dt><dd>${esc(v.Jabatan) || '-'}</dd>
+      <dt>PIC</dt><dd>${esc(v.Bertemu)}</dd><dt>Tujuan</dt><dd>${esc(v.Tujuan)}</dd>
+      <dt>Jadwal</dt><dd>${esc(v.SchedDate) || '-'} ${esc(v.SchedTime)}${v.RegMode ? ' (' + esc(v.RegMode) + ')' : ''}</dd>
+      <dt>Keterangan</dt><dd>${esc(v.Catatan) || '-'}</dd><dt>Didaftarkan</dt><dd>${esc(v.RegBy) || '-'}</dd>
+      ${v.CheckIn ? `<dt>Check-in</dt><dd>${esc(v.CheckIn)} · ${esc(v.CheckInOleh) || '-'}</dd>` : ''}${v.CheckOut ? `<dt>Check-out</dt><dd>${esc(v.CheckOut)} · ${esc(v.CheckOutOleh) || '-'}</dd>` : ''}</dl>
+      <p style="margin-top:12px">Tamu VIP terdaftar oleh Admin — tidak memerlukan selfie, foto KTP, maupun foto barang.</p>
+      ${act ? `<div class="actions">${act}</div>` : ''}`;
+    curDet = { id: v.ID, status: v.Status };
+    $('#bk').onclick = () => { curDet = null; $('#detail').hidden = true; $('#list-wrap').hidden = false; refresh(true); refreshVip(true); };
+    if ($('#vact')) $('#vact').onclick = async () => { if (await vipAction($('#vact').dataset.a, v.ID, v)) $('#bk').onclick(); };
+  }
+
+  const refresh = async (quiet) => {
+    const my = ++seqL;
+    try { const d = await call('getLists', tok); if (my === seqL) { data = d; listLoaded = true; lastSync = clock(); draw(); } return true; }
+    catch (e) { if (!quiet) toast(e.message, true); if (/Sesi/.test(e.message)) location.reload(); }
+  };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); if (tab === 'vip') refreshVip(true); });
+  /* Tombol Segarkan: ambil ulang SEMUA data dari Google Sheets (antrean, di dalam, VIP Arrivals, dan detail yang sedang dibuka).
+     Hanya membaca data; tidak pernah menjalankan Check-In / Check-Out. */
+  async function manualRefresh() {
+    if (refreshing) return;                     // abaikan klik berulang selama proses berjalan
+    refreshing = true;
+    const btn = $('#rf'); btn.disabled = true; btn.textContent = 'Menyegarkan…';
+    try {
+      const ok = await run('Menyegarkan data dari server…', async () => {
+        const myL = ++seqL, myV = ++seqV;
+        const [d, v] = await Promise.all([call('getLists', tok), call('vipArrivals', tok)]);
+        if (myL === seqL) { data = d; listLoaded = true; lastSync = clock(); }
+        if (myV === seqV) { vip = v; vipLoaded = true; }
+        draw();
+        if (!$('#detail').hidden && curDet) {
+          const cur = await call('getVisit', tok, curDet.id);
+          if (cur.Status !== curDet.status) { renderDetail(cur); toast('Status tamu ini berubah menjadi "' + cur.Status + '". Tampilan diperbarui.', 'info'); }
+        }
+        return true;
+      });
+      if (ok) toast('Data diperbarui · ' + clock());
+    } finally {
+      refreshing = false; btn.disabled = false; btn.textContent = 'Segarkan';
+    }
+  }
+  $('#rf').onclick = manualRefresh;
+  wireHeader(tok);
+  $('#q').oninput = draw;
+  $('#list').onclick = e => {
+    const a = e.target.closest('[data-vip-act]');
+    if (a) { e.stopPropagation(); vipAction(a.dataset.vipAct, a.dataset.id); return; }
+    const b = e.target.closest('.row'); if (b) openDetail(b.dataset.id);
+  };
+  $('#list').addEventListener('keydown', e => {      // kartu VIP (div) dapat dibuka dengan Enter
+    if (e.key === 'Enter' && e.target.matches('div.row[data-id]')) openDetail(e.target.dataset.id);
+  });
+  timer = setInterval(() => { if ($('#detail').hidden && !refreshing && !isBusy()) refresh(true); }, 20000);
+  vipTimer = setInterval(() => { if ($('#detail').hidden && !refreshing && !isBusy()) refreshVip(true); }, 30000);
+
+  async function openDetail(id) {
+    const v = await run('Memuat data…', () => call('getVisit', tok, id)); if (!v) return;
+    $('#list-wrap').hidden = true; $('#detail').hidden = false; window.scrollTo(0, 0);
+    renderDetail(v);
+  }
+  function renderDetail(v) {
+    const id = v.ID;
+    curDet = { id: v.ID, status: v.Status };
+    if (v.VisitorType === 'VIP') return vipDetail(v);     // VIP: tanpa foto, hanya Check-In / Check-Out
+    const gal = a => a.length ? `<div class="photos">${a.map(d => `<img src="${d}" alt="Foto barang">`).join('')}</div>` : '';
+    let body = '';
+    if (v.Status === 'Registered') body = `
+      <h3>Foto barang bawaan</h3><div class="pf" id="items"></div>
+      <label class="check"><input type="checkbox" id="none"><span>Tidak membawa barang</span></label>
+      <label>Catatan barang<textarea id="note" placeholder="Contoh: laptop, tas ransel hitam"></textarea></label>
+      ${PLATE_FIELD.replace('data-plate', 'id="plate"')}
+      <div class="actions"><button class="btn warn" id="rej" style="flex:0 0 32%">Tolak</button><button class="btn ok" id="act">Check-in</button></div>`;
+    else if (v.Status === 'Checked-in') body = `
+      <h3>Barang saat masuk (${hhmm(v.CheckIn)})</h3>${gal(v.inImgs)}<p><b>Catatan:</b> ${esc(v.inNote) || '-'}</p>
+      <h3>Foto barang saat keluar</h3><div class="pf" id="items"></div>
+      <label class="check"><input type="checkbox" id="none"><span>Tidak membawa barang</span></label>
+      <label>Catatan<textarea id="note"></textarea></label>
+      <div class="actions"><button class="btn ok" id="act">Check-out</button></div>`;
+    else body = `<h3>Barang saat masuk</h3>${gal(v.inImgs)}<p><b>Catatan:</b> ${esc(v.inNote) || '-'}</p>
+      <h3>Barang saat keluar</h3>${gal(v.outImgs)}<p><b>Catatan:</b> ${esc(v.outNote) || '-'}</p>`;
+
+    $('#detail').innerHTML = `<button class="btn ghost" id="bk" style="width:auto;padding:10px 16px">← Kembali</button>
+      <h2 style="margin-top:14px">${esc(v.Nama)} <span class="badge ${esc(v.Status)}">${esc(v.Status)}</span></h2>
+      <dl class="kv"><dt>Kode</dt><dd>${esc(v.ID)}</dd><dt>No. HP</dt><dd>${esc(v.HP)}</dd><dt>Perusahaan</dt><dd>${esc(v.Perusahaan)}</dd>
+      <dt>Bertemu</dt><dd>${esc(v.Bertemu)}</dd><dt>Tujuan</dt><dd>${esc(v.Tujuan)}</dd><dt>Catatan</dt><dd>${esc(v.Catatan) || '-'}</dd>${v.CheckInOleh ? `<dt>Check-in oleh</dt><dd>${esc(v.CheckInOleh)} (${hhmm(v.CheckIn)})</dd>` : ''}${v.CheckOutOleh ? `<dt>Check-out oleh</dt><dd>${esc(v.CheckOutOleh)} (${hhmm(v.CheckOut)})</dd>` : ''}</dl>
+      <div class="photos">${v.selfie ? `<img src="${v.selfie}" alt="Foto wajah">` : ''}${v.ktp ? `<img src="${v.ktp}" alt="Foto KTP">` : ''}</div>${body}`;
+    $('#bk').onclick = () => { curDet = null; $('#detail').hidden = true; $('#list-wrap').hidden = false; refresh(true); refreshVip(true); };
+    if (!$('#items')) return;
+    const pf = photoField($('#items'), { capture: 'environment', multiple: true, addLabel: 'Foto barang' });
+    const done = () => { toast('Berhasil dicatat'); $('#bk').onclick(); };
+    const payload = () => { if (!$('#none').checked && !pf.get().length) { toast('Ambil foto barang, atau centang "Tidak membawa barang"', true); return null; } return [pf.get(), $('#note').value, $('#none').checked]; };
+    $('#act').onclick = async () => {
+      const p = payload(); if (!p) return;
+      let plate = '';
+      if (v.Status === 'Registered') {       // nomor kendaraan hanya pada check-in (opsional)
+        plate = normPlate($('#plate').value);
+        const er = plateErr(plate); if (er) return toast(er, true);
+      }
+      const r = await run('Menyimpan…', () => v.Status === 'Registered' ? call('checkIn', tok, id, ...p, plate) : call('checkOut', tok, id, ...p));
+      if (r) done();
+    };
+    if ($('#rej')) $('#rej').onclick = async () => {
+      const why = await uiPrompt({ title: 'Tolak tamu', message: v.Nama + ' (' + v.ID + ')', label: 'Alasan penolakan', multiline: true,
+        placeholder: 'Contoh: tidak ada janji temu', ok: 'Tolak tamu', danger: true });
+      if (why === null) return;
+      const r = await run('Menyimpan…', () => call('rejectVisit', tok, id, why)); if (r) done();
+    };
+  }
+  bootDone();
+  draw();
+  refresh();
+  refreshVip(true);
+}
+
+/* =====================  HALAMAN ADMIN  ===================== */
+function adminView(tok, me) {
+  const today = new Date().toLocaleDateString('sv');
+  let cur = null, view = [];
+  let atab = 'report', refreshing = false;      // tab aktif & status tombol Segarkan
+  app.innerHTML = `${staffHeader('Admin: ' + esc(me.name), '<button id="rf">Segarkan</button>')}<nav class="tabs scroll"><button data-at="report" class="on">Laporan</button><button data-at="vip">VIP Management</button><button data-at="users">Pengguna</button></nav>
+    <div class="wrap wide" id="pane-report">
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><label style="flex:1;margin:0">Dari<input type="date" id="from" value="${today}"></label>
+      <label style="flex:1;margin:0">Sampai<input type="date" id="to" value="${today}"></label></div>
+    <div class="actions"><button class="btn" id="go">Tampilkan</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="xbox"><b>Export Excel</b>
+      <label class="check"><input type="checkbox" id="xph" checked><span>Sertakan foto wajah dan barang bawaan</span></label>
+      <label class="check"><input type="checkbox" id="xktp" checked><span>Sertakan foto KTP (data pribadi, hati-hati saat membagikan file)</span></label>
+      <button class="btn ghost" id="xl" disabled style="margin-top:12px">Export Excel</button></div>
+    <div class="xbox"><b>Hapus Riwayat Berdasarkan Rentang Tanggal</b>
+      <p style="margin-top:6px">Menghapus semua riwayat sesuai tanggal daftar pada filter Dari–Sampai di atas, termasuk dari laporan. Foto terkait dipindahkan ke Sampah Google Drive.</p>
+      <p id="delete-range-count" style="font-weight:600;color:var(--bad)">Muat laporan terlebih dahulu untuk melihat jumlah data.</p>
+      <button class="btn warn" id="delete-range" disabled style="margin-top:12px">Hapus Riwayat pada Rentang Ini</button></div>
+    <input id="qa" type="search" placeholder="Cari nama, perusahaan, tuan rumah, kode, atau catatan" style="margin:0 0 10px">
+    <p style="margin:0 0 8px">Ketuk baris untuk melihat semua foto kunjungan.</p>
+    <div class="tw" id="tbl"></div></div>
+    <div class="wrap wide" id="pane-users" hidden></div>
+    <div class="wrap wide" id="pane-vip" hidden></div>
+    <div class="modal" id="modal" hidden></div>`;
+  const vipPane = vipAdmin(tok, $('#pane-vip'));      // menu VIP Management
+
+  const renderTable = () => {
+    const q = $('#qa').value.toLowerCase();
+    view = cur ? cur.rows.filter(x => !q || (x.Nama + ' ' + x.Perusahaan + ' ' + x.ID + ' ' + x.Bertemu + ' ' + (x.inNote || '') + ' ' + (x.outNote || '') + ' ' + (x.VisitorType || '') + ' ' + (x.VIPProfileID || '')).toLowerCase().includes(q)) : [];
+    $('#xl').disabled = !view.length;
+    $('#tbl').innerHTML = view.length ? `<table><tr><th>Kode</th><th>Nama</th><th>Perusahaan</th><th>Bertemu</th><th>Status</th><th>Masuk</th><th>Security masuk</th><th>Catatan masuk</th><th>Keluar</th><th>Security keluar</th><th>Catatan keluar</th><th>Durasi</th><th>Aksi admin</th></tr>` +
+      view.map(x => `<tr class="clk" data-id="${esc(x.ID)}"><td>${esc(x.ID)}</td><td>${esc(x.Nama)}${vipTag(x)}</td><td>${esc(x.Perusahaan)}</td><td>${esc(x.Bertemu)}</td>
+        <td><span class="badge ${esc(x.Status)}">${esc(x.Status)}</span></td><td>${hhmm(x.CheckIn)}</td><td>${esc(x.CheckInOleh) || '-'}</td><td style="white-space:normal;min-width:170px;max-width:260px">${esc(x.inNote) || '-'}</td>
+        <td>${hhmm(x.CheckOut)}</td><td>${esc(x.CheckOutOleh) || '-'}</td><td style="white-space:normal;min-width:170px;max-width:260px">${esc(x.outNote) || '-'}</td><td>${x.durMin == null ? '-' : x.durMin + ' mnt'}</td>
+        <td><button type="button" class="btn-delete" data-delete-id="${esc(x.ID)}">Hapus</button></td></tr>`).join('') + '</table>'
+      : '<div class="empty">Tidak ada data.</div>';
+  };
+  const load = async (f, t) => {
+    const from = f || $('#from').value, to = t || $('#to').value;
+    console.log('Filter laporan:', { from, to });
+    const r = await run('Memuat laporan…', () => call('getReport', tok, from, to)); if (!r) return false;
+    cur = { rows: r.rows, from, to };
+    $('#delete-range-count').textContent = r.rows.length
+      ? `${r.rows.length} riwayat visitor dalam rentang ${from} sampai ${to}.`
+      : `Tidak ada riwayat visitor dalam rentang ${from} sampai ${to}.`;
+    $('#delete-range').disabled = !r.rows.length;
+    $('#stats').innerHTML = `<div class="stat"><b>${r.stats.total}</b><span>Total kunjungan</span></div>
+      <div class="stat"><b>${r.stats.inside}</b><span>Sedang di dalam</span></div>
+      <div class="stat"><b>${r.stats.avgMin}<small style="font-size:14px"> mnt</small></b><span>Rata-rata durasi</span></div>`;
+    renderTable();
+    return true;
+  };
+
+  /* ----- Detail kunjungan + foto ----- */
+  const closeModal = () => { $('#modal').hidden = true; document.body.style.overflow = ''; };
+  async function openVisit(id) {
+    const v = await run('Memuat foto…', () => call('getVisit', tok, id)); if (!v) return;
+    const gal = a => a.length ? `<div class="photos">${a.map(d => `<img src="${d}" alt="Foto barang">`).join('')}</div>` : '<p>Tidak ada foto.</p>';
+    $('#modal').innerHTML = `<div class="mpanel"><div class="mhead"><h2 style="margin:0">${esc(v.Nama)} <span class="badge ${esc(v.Status)}">${esc(v.Status)}</span></h2>
+      <button class="btn ghost" id="mx" style="width:auto;padding:8px 16px">Tutup</button></div>
+      <dl class="kv" style="margin-top:12px"><dt>Kode</dt><dd>${esc(v.ID)}</dd><dt>No. HP</dt><dd>${esc(v.HP)}</dd><dt>Perusahaan</dt><dd>${esc(v.Perusahaan)}</dd>
+        <dt>Bertemu</dt><dd>${esc(v.Bertemu)}</dd><dt>Tujuan</dt><dd>${esc(v.Tujuan)}</dd><dt>Catatan</dt><dd>${esc(v.Catatan) || '-'}</dd>
+        ${v.VisitorType === 'VIP' ? '' : `<dt>Jenis tanda pengenal</dt><dd>${esc(v.IdType) || '-'}</dd>`}<dt>No. kendaraan</dt><dd>${esc(v.Plate) || '-'}</dd>
+        <dt>Check-in</dt><dd>${esc(v.CheckIn) || '-'} · ${esc(v.CheckInOleh) || '-'}</dd><dt>Check-out</dt><dd>${esc(v.CheckOut) || '-'} · ${esc(v.CheckOutOleh) || '-'}</dd>
+        ${v.VisitorType === 'VIP' ? `<dt>Tipe visitor</dt><dd>VIP · ${esc(v.VIPProfileID) || '-'}</dd><dt>Jabatan</dt><dd>${esc(v.Jabatan) || '-'}</dd>
+        <dt>Jadwal</dt><dd>${esc(v.SchedDate) || '-'} ${esc(v.SchedTime)}${v.RegMode ? ' (' + esc(v.RegMode) + ')' : ''}</dd>
+        <dt>Registrasi</dt><dd>${esc(v.RegBy) || '-'} · ${esc(v.RegDate) || '-'}</dd>
+        <dt>Status registrasi</dt><dd>${esc(v.RegStatus) || '-'}${v.RegNote ? ' · ' + esc(v.RegNote) : ''}</dd>` : ''}</dl>
+      <h3>Foto identitas</h3>${v.VisitorType === 'VIP' ? '<p>Tamu VIP: tidak memerlukan selfie maupun foto KTP.</p>' : ''}<div class="photos">${v.selfie ? `<img src="${v.selfie}" alt="Foto wajah">` : ''}${v.ktp ? `<img src="${v.ktp}" alt="Foto tanda pengenal${v.IdType ? ' (' + esc(v.IdType) + ')' : ''}">` : ''}</div>
+      <div class="cmp"><div><h3>Barang saat masuk · ${hhmm(v.CheckIn)}</h3>${gal(v.inImgs)}<p><b>Catatan:</b> ${esc(v.inNote) || '-'}</p></div>
+        <div><h3>Barang saat keluar · ${v.CheckOut ? hhmm(v.CheckOut) : 'belum keluar'}</h3>${gal(v.outImgs)}<p><b>Catatan:</b> ${esc(v.outNote) || '-'}</p></div></div></div>`;
+    $('#modal').hidden = false; $('#modal').scrollTop = 0; document.body.style.overflow = 'hidden';
+    $('#mx').onclick = closeModal;
+  }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+  $('#tbl').addEventListener('click', async e => {
+    const del = e.target.closest('[data-delete-id]');
+    if (del) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = del.dataset.deleteId;
+      const item = view.find(x => String(x.ID) === String(id));
+      if (!item) return;
+      if (item.Status === 'Checked-in') return toast('Tamu ini masih berada di dalam (Checked-in). Lakukan check-out dulu sebelum menghapus.', true);
+      const go = await confirmDelete({
+        title: 'Hapus riwayat visitor ini?',
+        html: '<b>ID:</b> ' + esc(id) + '<br><b>Nama:</b> ' + esc(item.Nama) + '<br><b>Perusahaan:</b> ' + esc(item.Perusahaan) +
+              '<br><b>Status:</b> ' + esc(item.Status),
+        rows: [item],
+        tag: 'backup_' + id
+      });
+      if (!go) return;
+      const result = await run('Menghapus riwayat visitor…', () => call('deleteVisit', tok, id, go.backup));
+      if (!result) { await load(); return; }
+      closeModal();
+      await load();
+      if (result.photoErrors && result.photoErrors.length) {
+        toast('Riwayat terhapus, tetapi ' + result.photoErrors.length + ' foto gagal dipindahkan ke Sampah. Periksa Google Drive.', true);
+      } else {
+        toast('Riwayat visitor ' + id + ' berhasil dihapus.');
+      }
+      return;
+    }
+    const r = e.target.closest('tr.clk');
+    if (r) openVisit(r.dataset.id);
+  });
+  $('#delete-range').addEventListener('click', async () => {
+    if (!cur || !cur.rows.length) return;
+    // Yang dihapus = rentang yang sedang dimuat di laporan (bukan isi kolom tanggal yang mungkin sudah diubah).
+    const from = cur.from, to = cur.to;
+    if (from > to) return toast('Tanggal mulai tidak boleh melewati tanggal akhir.', true);
+    // Muat ulang agar jumlah data dan isi backup sama dengan yang akan dihapus.
+    if (!(await load(from, to))) return;
+    if (!cur.rows.length) return toast('Tidak ada riwayat visitor dalam rentang tersebut.', true);
+    // Tamu yang masih berada di dalam (Checked-in) tidak ikut dihapus agar pelacakan security tidak hilang.
+    const rows = cur.rows.filter(x => x.Status !== 'Checked-in');
+    const skipped = cur.rows.length - rows.length, count = rows.length;
+    if (!count) return toast('Tidak ada yang bisa dihapus: ' + skipped + ' tamu dalam rentang ini masih berada di dalam (Checked-in).', true);
+    const go = await confirmDelete({
+      title: 'Hapus seluruh riwayat pada rentang ini?',
+      html: '<b>Dari:</b> ' + esc(from) + '<br><b>Sampai:</b> ' + esc(to) + '<br><b>Jumlah riwayat yang dihapus:</b> ' + count +
+            (skipped ? '<br><small>' + skipped + ' tamu yang masih berada di dalam (Checked-in) tidak ikut dihapus.</small>' : '') +
+            ($('#qa').value ? '<br><small>Semua riwayat dalam rentang ini ikut dihapus, termasuk yang tidak tampil karena kata pencarian.</small>' : '') +
+            '<br><small>Data dalam jumlah besar dihapus bertahap. Jika berhenti karena batas waktu, tekan Hapus lagi untuk sisanya.</small>',
+      rows: rows,
+      tag: 'backup_' + from + '_sd_' + to
+    });
+    if (!go) return;
+    const result = await run('Menghapus riwayat berdasarkan tanggal…',
+      () => call('deleteVisitsByDateRange', tok, from, to, count, go.backup));
+    await load(from, to);            // selalu muat ulang: sebagian data bisa sudah terhapus walau terjadi kegagalan
+    if (!result) return;
+    if (!result.requested) {
+      toast(result.message || 'Tidak ada riwayat pada rentang tersebut.', true);
+    } else if (result.status === 'Gagal Sebagian') {
+      toast(`Gagal sebagian: ${result.deleted} dari ${result.requested} riwayat berhasil dihapus` +
+        (result.remaining ? `, ${result.remaining} belum diproses (batas waktu, tekan Hapus lagi)` : '') +
+        (result.failed ? `, ${result.failed} gagal` : '') + '. Lihat sheet LogHapus.', true);
+    } else if (result.status === 'Gagal') {
+      toast(`Penghapusan gagal: tidak ada riwayat yang terhapus (${result.requested} gagal). Lihat sheet LogHapus.`, true);
+    } else if (result.photoErrors && result.photoErrors.length) {
+      toast(`${result.deleted} riwayat terhapus, tetapi ${result.photoErrors.length} foto gagal dipindahkan ke Sampah. Periksa Google Drive.`, true);
+    } else {
+      toast(`${result.deleted} riwayat visitor berhasil dihapus.`);
+    }
+  });
+
+  $('#qa').addEventListener('input', renderTable);
+
+  /* ----- Export Excel (dengan foto) ----- */
+  // Dipakai oleh tombol Export Excel dan oleh backup di dialog hapus (format file sama).
+  async function exportExcel(rows, tag, wantMain, wantKtp) {
+    if (!rows.length) return false;
+    if (typeof ExcelJS === 'undefined') { toast('Library Excel gagal dimuat. Periksa internet lalu muat ulang halaman.', true); return false; }
+    const withPhoto = wantMain || wantKtp;
+    if (withPhoto && rows.length > 150) { toast('Export dengan foto maksimal 150 kunjungan. Persempit tanggal/pencarian, atau matikan opsi foto.', true); return false; }
+    let errs = [];
+    const ok = await run('Menyiapkan file…', async () => {
+      const photos = {};
+      const fetchAll = async (what, size, label) => {
+        const ids = rows.map(x => x.ID);
+        for (let i = 0; i < ids.length; i += size) {
+          $('#busy span').textContent = label + ' ' + Math.min(i + size, ids.length) + ' dari ' + ids.length + '…';
+          const r = await call('getPhotosBatch', tok, ids.slice(i, i + size), what);
+          Object.keys(r.data).forEach(id => { photos[id] = Object.assign(photos[id] || {}, r.data[id]); });
+          errs = errs.concat(r.errs);
+        }
+      };
+      if (wantMain) await fetchAll('main', 4, 'Mengambil foto wajah & barang');
+      if (wantKtp) await fetchAll('ktp', 8, 'Mengambil foto KTP');
+      $('#busy span').textContent = 'Menyusun file Excel…';
+
+      const base = [['Kode', 13], ['Tanggal daftar', 19], ['Nama', 24], ['No. HP', 16], ['Perusahaan', 24], ['Tujuan', 20], ['Bertemu dengan', 22],
+        ['Catatan tamu', 26], ['Status', 13], ['Check-in', 19], ['Security check-in', 20], ['Catatan barang masuk', 30],
+        ['Check-out', 19], ['Security check-out', 20], ['Catatan barang keluar', 30], ['Durasi (menit)', 14],
+        ['Tipe visitor', 12], ['VIP Profile ID', 14], ['Jadwal kedatangan', 18], ['Registrasi oleh', 24], ['Status registrasi', 18]];
+      const pcols = [].concat(wantMain ? ['Foto wajah'] : [], wantKtp ? ['Foto KTP'] : [],
+        wantMain ? ['Barang masuk 1', 'Barang masuk 2', 'Barang masuk 3', 'Barang keluar 1', 'Barang keluar 2', 'Barang keluar 3'] : []);
+      const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Kunjungan');
+      ws.columns = base.map(([header, width]) => ({ header, width })).concat(pcols.map(header => ({ header, width: 17 })));
+      const hr = ws.getRow(1); hr.font = { bold: true }; hr.alignment = { vertical: 'middle', wrapText: true }; hr.height = 30;
+      ws.views = [{ state: 'frozen', ySplit: 1 }];
+      const pad = (a, n) => Array.from({ length: n }, (_, j) => (a && a[j]) || null);
+      const extra = (n, shown) => n > shown ? ` (+${n - shown} foto lain, lihat di dashboard)` : '';
+      rows.forEach(x => {
+        const p = photos[x.ID] || {};
+        const row = ws.addRow([x.ID, x.Dibuat, x.Nama, String(x.HP || ''), x.Perusahaan, x.Tujuan, x.Bertemu, x.Catatan || '', x.Status,
+          x.CheckIn || '', x.CheckInOleh || '', (x.inNote || '') + extra(p.inCount || 0, 3),
+          x.CheckOut || '', x.CheckOutOleh || '', (x.outNote || '') + extra(p.outCount || 0, 3), x.durMin == null ? '' : x.durMin,
+          x.VisitorType || 'Regular', x.VIPProfileID || '', x.SchedDate ? x.SchedDate + (x.SchedTime ? ' ' + x.SchedTime : '') : '',
+          x.RegBy || '', x.RegStatus || '']);
+        row.alignment = { vertical: 'middle', wrapText: true };
+        if (withPhoto) row.height = 80;
+      });
+      for (let i = 0; i < rows.length && withPhoto; i++) {
+        const p = photos[rows[i].ID]; if (!p) continue;
+        const list = [].concat(wantMain ? [p.selfie] : [], wantKtp ? [p.ktp] : [],
+          wantMain ? pad(p.inImgs, 3).concat(pad(p.outImgs, 3)) : []);
+        for (let k = 0; k < list.length; k++) {
+          if (!list[k]) continue;
+          const t = await thumb(list[k]); if (!t) { errs.push(rows[i].ID + ': foto kolom ' + pcols[k] + ' tidak bisa dibaca browser'); continue; }
+          const imgId = wb.addImage({ base64: t.d, extension: 'jpeg' });
+          ws.addImage(imgId, { tl: { col: base.length + k + 0.1, row: i + 1 + 0.05 }, ext: { width: t.w, height: t.h } });
+        }
+      }
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = `visitor_${tag}${withPhoto ? '_foto' : ''}.xlsx`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+      return true;
+    });
+    if (!ok) return false;
+    errs.length ? toast('Excel diunduh, tapi ' + errs.length + ' foto gagal dimuat. Contoh: ' + errs[0], true)
+                : toast('File Excel diunduh (' + rows.length + ' baris)');
+    return true;
+  }
+  $('#xl').onclick = () => exportExcel(view, `${cur.from}_sd_${cur.to}`, $('#xph').checked, $('#xktp').checked);
+
+  /* ----- Konfirmasi hapus + rekomendasi backup (dipakai hapus per orang dan per rentang tanggal) ----- */
+  // o = { title, html (ringkasan, sudah di-escape), rows (data untuk backup), tag (nama file backup) }
+  // Mengembalikan true bila admin menekan "Hapus Permanen", false bila membatalkan.
+  function confirmDelete(o) {
+    return new Promise(res => {
+      const m = el(`<div class="modal"><div class="mpanel" style="max-width:520px;margin-top:6vh">
+        <h2 style="margin-top:0;color:var(--bad)">${esc(o.title)}</h2>
+        <div class="xbox" style="border-color:var(--bad)">${o.html}</div>
+        <p style="color:var(--ink)">Data dihapus <b>permanen</b> dari spreadsheet dan tidak dapat dikembalikan dari aplikasi. Foto terkait dipindahkan ke Sampah Google Drive (ruang Drive baru lega setelah Sampah dikosongkan; otomatis terhapus setelah 30 hari). Penghapusan ini dicatat di log (waktu, nama admin, jenis, jumlah record, dan status).</p>
+        <div class="xbox"><b>Rekomendasi: unduh backup sebelum menghapus</b>
+          <p style="margin:6px 0 0">Backup berisi ${o.rows.length} baris, dengan format yang sama seperti Export Excel.</p>
+          <label class="check"><input type="checkbox" id="cd-ph" checked><span>Sertakan foto wajah dan barang bawaan</span></label>
+          <label class="check"><input type="checkbox" id="cd-ktp" checked><span>Sertakan foto KTP (data pribadi, hati-hati saat membagikan file)</span></label>
+          <button class="btn ghost" id="cd-bk" style="margin-top:12px">Unduh Backup Excel</button>
+          <p id="cd-st" style="margin:8px 0 0;font-weight:600;color:var(--bad)">Backup belum diunduh.</p></div>
+        <div class="actions"><button class="btn ghost" id="cd-no">Batal</button><button class="btn warn" id="cd-yes">Hapus Permanen</button></div></div></div>`);
+      document.body.appendChild(m);
+      let backedUp = false;
+      const close = v => { m.remove(); res(v ? { backup: backedUp } : null); };
+      $('#cd-no', m).onclick = () => close(false);
+      $('#cd-yes', m).onclick = () => close(true);
+      $('#cd-bk', m).onclick = async () => {
+        if (await exportExcel(o.rows, o.tag, $('#cd-ph', m).checked, $('#cd-ktp', m).checked)) {
+          backedUp = true;
+          const st = $('#cd-st', m); st.textContent = '✓ Backup sudah diunduh.'; st.style.color = 'var(--ok)';
+        }
+      };
+    });
+  }
+  /* ----- Pengguna (daftar akun security/admin) ----- */
+  wireHeader(tok);
+  const genPass = () => {
+    const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from(crypto.getRandomValues(new Uint32Array(10)), n => a[n % a.length]).join('');
+  };
+  let created = null;
+  async function loadUsers() {
+    const list = await run('Memuat pengguna…', () => call('listUsers', tok)); if (!list) return false;
+    const noEmail = list.filter(u => !u.Email).length;
+    $('#pane-users').innerHTML = `
+      ${created ? `<div class="xbox" style="border-color:var(--ok);margin-top:12px"><b>Password hanya ditampilkan sekali</b>
+        <p style="margin:6px 0 0;color:var(--ink)">Berikan kepada petugas:<br>Username: <b>${esc(created.username)}</b><br>Password: <b>${esc(created.password)}</b></p></div>` : ''}
+      <h2>Daftarkan pengguna baru</h2>
+      <div class="xbox">
+        <label style="margin-top:0">Nama lengkap<input id="un-nama" autocomplete="off"></label>
+        <label>Username (huruf kecil/angka, tanpa spasi)<input id="un-user" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <label>Peran<select id="un-role"><option value="security">Security (check-in/out tamu)</option><option value="admin">Admin (laporan + kelola pengguna)</option></select></label>
+        <label>Email (wajib, dipakai untuk Lupa Password)<input id="un-email" type="email" inputmode="email" autocomplete="off" placeholder="nama@perusahaan.com"></label>
+        <label>Password awal (minimal 8 karakter)<input id="un-pass" type="password" autocomplete="new-password"></label>
+        <div class="actions"><button class="btn ghost" id="un-gen">Buat otomatis</button><button class="btn" id="un-add">Daftarkan</button></div>
+        <p style="margin:10px 0 0;font-size:14px">Sarankan petugas mengganti password setelah login pertama (tombol Ganti password di pojok atas).</p>
+      </div>
+      <h2>Daftar pengguna</h2>
+      ${noEmail ? `<div class="xbox" style="border-color:var(--amber)"><b>${noEmail} pengguna belum memiliki email</b>
+        <p style="margin:6px 0 0">Tekan <b>Edit</b> untuk melengkapi email agar pengguna tersebut dapat memakai fitur Lupa Password.</p></div>` : ''}
+      <div class="tw"><table><tr><th>Nama</th><th>Username</th><th>Email</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th>Aksi</th></tr>
+      ${list.map(u => { const self = String(u.Username).toLowerCase() === me.username, on = u.Aktif === 'Ya';
+        return `<tr><td>${esc(u.Nama)}${self ? ' (Anda)' : ''}</td><td>${esc(u.Username)}</td>
+          <td>${u.Email ? esc(u.Email) : '<span class="badge Menunggu">Belum diisi</span>'}</td><td>${esc(u.Role)}</td>
+          <td><span class="badge ${on ? 'Checked-out' : 'Rejected'}">${on ? 'Aktif' : 'Nonaktif'}</span></td><td>${esc(String(u.LoginTerakhir || '-').slice(0, 16))}</td>
+          <td>${self ? '' : `<button class="chip" data-a="toggle" data-u="${esc(u.Username)}" data-on="${on ? 0 : 1}">${on ? 'Nonaktifkan' : 'Aktifkan'}</button> `}
+          <button class="chip" data-a="edit" data-u="${esc(u.Username)}">Edit</button>
+          <button class="chip" data-a="reset" data-u="${esc(u.Username)}">Reset password</button></td></tr>`; }).join('')}</table></div>`;
+    created = null;
+    usersCache = list;
+    return true;
+  }
+  let usersCache = [];
+  const emailOk = v => /^[^\s@"'<>(),;:]+@[^\s@"'<>(),;:]+\.[A-Za-z]{2,}$/.test(String(v).trim());
+  /* Form edit pengguna (nama & email) memakai dialog internal aplikasi */
+  function editUserDialog(u) {
+    return dialog_({ title: 'Edit pengguna', message: 'Username: ' + u.Username + ' · Peran: ' + u.Role, ok: 'Simpan perubahan' },
+      `<label>Nama lengkap<input data-nama value="${esc(u.Nama)}" autocomplete="off"></label>
+       <label>Email (wajib, dipakai untuk Lupa Password)<input data-email type="email" inputmode="email" value="${esc(u.Email || '')}" autocomplete="off" placeholder="nama@perusahaan.com"></label>`,
+      m => {
+        const nama = $('[data-nama]', m).value.trim(), email = $('[data-email]', m).value.trim();
+        if (!nama) return { error: 'Nama lengkap wajib diisi' };
+        if (!email) return { error: 'Email wajib diisi' };
+        if (!emailOk(email)) return { error: 'Format email tidak valid (contoh: nama@perusahaan.com)' };
+        return { value: { nama: nama, email: email } };
+      });
+  }
+  $('#pane-users').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'un-gen') { $('#un-pass').value = genPass(); setPwVisible($('#un-pass'), true); return; }
+    if (b.id === 'un-add') {
+      const d = { nama: $('#un-nama').value, username: $('#un-user').value, role: $('#un-role').value, password: $('#un-pass').value, email: $('#un-email').value.trim() };
+      if (!d.nama.trim() || !d.username.trim() || !d.email || !d.password) return toast('Lengkapi nama, username, email, dan password awal', true);
+      if (!emailOk(d.email)) return toast('Format email tidak valid (contoh: nama@perusahaan.com)', true);
+      if (d.password.length < 8) return toast('Password awal minimal 8 karakter', true);
+      const r = await run('Mendaftarkan…', () => call('createUser', tok, d)); if (!r) return;
+      created = { username: d.username.trim().toLowerCase(), password: d.password };
+      return loadUsers();
+    }
+    const u = b.dataset.u; if (!u) return;
+    if (b.dataset.a === 'edit') {
+      const cu = usersCache.find(x => x.Username === u); if (!cu) return;
+      const v = await editUserDialog(cu); if (!v) return;
+      const r = await run('Menyimpan…', () => call('updateUser', tok, u, v));
+      if (r) { toast('Data pengguna ' + u + ' diperbarui'); loadUsers(); }
+      return;
+    }
+    if (b.dataset.a === 'toggle') {
+      const on = b.dataset.on === '1';
+      if (!on && !(await uiConfirm({ title: 'Nonaktifkan pengguna?', message: 'Nonaktifkan ' + u + '? Sesi login aktifnya langsung berakhir.', ok: 'Nonaktifkan', danger: true }))) return;
+      const r = await run('Menyimpan…', () => call('setUserActive', tok, u, on)); if (r) loadUsers();
+    } else if (b.dataset.a === 'reset') {
+      const p = await uiPrompt({ title: 'Reset password', message: 'Password baru untuk ' + u + '. Sesi login pengguna ini akan berakhir.',
+        label: 'Password baru (minimal 8 karakter)', type: 'password', value: genPass(), reveal: true, minLength: 8, ok: 'Simpan password' });
+      if (p === null) return;
+      const r = await run('Menyimpan…', () => call('resetPassword', tok, u, p));
+      if (r) { created = { username: u, password: p }; loadUsers(); }
+    }
+  });
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    atab = b.dataset.at;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('#pane-report').hidden = b.dataset.at !== 'report';
+    $('#pane-users').hidden = b.dataset.at !== 'users';
+    $('#pane-vip').hidden = b.dataset.at !== 'vip';
+    if (b.dataset.at === 'users') loadUsers();
+    if (b.dataset.at === 'vip') vipPane.open();
+  });
+
+  /* Tombol Segarkan (Admin): ambil ulang data tab yang sedang dibuka langsung dari Google Sheets. */
+  $('#rf').onclick = async () => {
+    if (refreshing) return;                     // abaikan klik berulang
+    refreshing = true;
+    const btn = $('#rf'); btn.disabled = true; btn.textContent = 'Menyegarkan…';
+    try {
+      const ok = await run('Menyegarkan data dari server…', async () => {
+        if (atab === 'vip') return vipPane.refresh();
+        if (atab === 'users') return loadUsers();
+        return load(cur ? cur.from : '', cur ? cur.to : '');     // rentang laporan yang sedang ditampilkan
+      });
+      if (ok) toast('Data diperbarui · ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    } finally { refreshing = false; btn.disabled = false; btn.textContent = 'Segarkan'; }
+  };
+
+  bootDone();
+  $('#go').onclick = () => load(); load();
+}
+
+/* =====================  ADMIN: VIP MANAGEMENT  ===================== */
+function vipAdmin(tok, pane) {
+  const today = new Date().toLocaleDateString('sv');
+  const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv'); };
+  let sub = 'reg', init = null, profiles = null, selected = null, visits = [], mode = 'Terjadwal', visitsLoaded = false;
+
+  pane.innerHTML = `
+    <div class="vsub">
+      <button type="button" class="chip on" data-vs="reg">Registrasi Kunjungan</button>
+      <button type="button" class="chip" data-vs="list">Daftar Kunjungan VIP</button>
+      <button type="button" class="chip" data-vs="prof">Profil VIP</button>
+    </div>
+
+    <section data-vsec="reg">
+      <h2>Registrasi kunjungan VIP</h2>
+      <div class="xbox"><b>1. Profil VIP</b>
+        <div id="vr-sel"></div>
+        <input id="vr-q" type="search" placeholder="Cari nama, instansi, jabatan, telepon, atau ID profil" style="margin-top:10px" autocomplete="off">
+        <div id="vr-res" style="margin-top:10px"></div>
+        <button type="button" class="btn ghost" id="vr-new">+ Buat profil VIP baru</button>
+      </div>
+      <div class="xbox"><b>2. Detail kunjungan</b>
+        <label>Jenis registrasi</label>
+        <div class="chips" id="vr-mode"><button type="button" class="chip on" data-m="Terjadwal">Terjadwal</button><button type="button" class="chip" data-m="Mendadak">Kedatangan mendadak</button></div>
+        <label>Tujuan kunjungan<input id="vr-purpose" list="vr-purposes" autocomplete="off" placeholder="Contoh: Meeting direksi"></label>
+        <datalist id="vr-purposes"></datalist>
+        <label>PIC yang dituju<input id="vr-host" list="vr-hosts" autocomplete="off" placeholder="Ketik untuk mencari nama"></label>
+        <datalist id="vr-hosts"></datalist>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <label style="flex:1;min-width:160px">Tanggal kunjungan<input type="date" id="vr-date" value="${today}" min="${today}"></label>
+          <label style="flex:1;min-width:160px">Jam kedatangan (opsional)<input type="time" id="vr-time"></label></div>
+        <label>Keterangan (opsional)<textarea id="vr-notes" placeholder="Contoh: datang bersama 2 staf, parkir di lobby utama"></textarea></label>
+        <div class="actions"><button class="btn" id="vr-go">Daftarkan Kunjungan VIP</button></div>
+      </div>
+      <div id="vr-done"></div>
+    </section>
+
+    <section data-vsec="list" hidden>
+      <h2>Daftar kunjungan VIP</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <label style="flex:1;margin:0;min-width:140px">Jadwal dari<input type="date" id="vl-from" value="${today}"></label>
+        <label style="flex:1;margin:0;min-width:140px">Sampai<input type="date" id="vl-to" value="${plus(7)}"></label>
+        <label style="flex:1;margin:0;min-width:140px">Status<select id="vl-st"><option value="">Semua status</option>
+          <option>Menunggu Check-In</option><option>Checked-in</option><option>Checked-out</option><option>Dibatalkan</option><option>No Show</option></select></label>
+      </div>
+      <div class="actions"><button class="btn" id="vl-go">Tampilkan / Segarkan</button></div>
+      <input id="vl-q" type="search" placeholder="Cari nama, instansi, PIC, kode, atau ID profil" style="margin:14px 0 10px">
+      <div class="tw" id="vl-tbl"></div>
+    </section>
+
+    <section data-vsec="prof" hidden>
+      <h2>Profil VIP</h2>
+      <div class="actions" style="margin-top:0"><button class="btn" id="vp-add">+ Tambah profil VIP</button></div>
+      <input id="vp-q" type="search" placeholder="Cari nama, instansi, jabatan, telepon, email, atau ID" style="margin:14px 0 0">
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="vp-inact"><span>Tampilkan juga profil nonaktif</span></label>
+      <div class="tw" id="vp-tbl" style="margin-top:10px"></div>
+    </section>`;
+
+  const P = s => $(s, pane);
+  const pText = p => (p.id + ' ' + p.nama + ' ' + p.instansi + ' ' + p.jabatan + ' ' + p.telp + ' ' + p.email).toLowerCase();
+
+  async function loadInit() {
+    if (init) return true;
+    const r = await run('Memuat data…', () => call('getInit')); if (!r) return false;
+    init = r;
+    P('#vr-purposes').innerHTML = init.purposes.map(p => `<option value="${esc(p)}">`).join('');
+    P('#vr-hosts').innerHTML = init.hosts.map(h => `<option value="${esc(h)}">`).join('');
+    return true;
+  }
+  async function loadProfiles() {
+    const r = await run('Memuat profil VIP…', () => call('vipListProfiles', tok)); if (!r) return false;
+    profiles = r;
+    if (selected) selected = profiles.find(p => p.id === selected.id && p.status === 'Aktif') || null;
+    drawSel(); drawRes(); drawProfiles();
+    return true;
+  }
+
+  /* ----- Registrasi ----- */
+  function drawSel() {
+    P('#vr-sel').innerHTML = selected
+      ? `<div class="vsel"><span style="float:right"><button type="button" class="mini ghost" id="vr-clear">Ganti</button></span>
+          <b>${esc(selected.nama)}</b> <span class="badge vip" style="display:inline-block">VIP</span>
+          <span>${selected.jabatan ? esc(selected.jabatan) + ' · ' : ''}${esc(selected.instansi)}</span>
+          <span>${esc(selected.id)}${selected.telp ? ' · ' + esc(selected.telp) : ''} · ${selected.visits} kunjungan sebelumnya</span></div>`
+      : '<p style="margin:8px 0 0">Belum ada profil dipilih. Cari profil yang sudah tersimpan, atau buat profil baru.</p>';
+    P('#vr-q').hidden = !!selected; P('#vr-res').hidden = !!selected; P('#vr-new').hidden = !!selected;
+  }
+  function drawRes() {
+    if (!profiles) { P('#vr-res').innerHTML = ''; return; }
+    const q = P('#vr-q').value.trim().toLowerCase();
+    const act = profiles.filter(p => p.status === 'Aktif');
+    const list = act.filter(p => !q || pText(p).includes(q)).slice(0, 8);
+    P('#vr-res').innerHTML = list.length
+      ? (q ? '' : '<p style="margin:0 0 8px;font-size:14px">Profil terbaru:</p>') + list.map(p => `<button type="button" class="row" data-pick="${esc(p.id)}">
+          <b>${esc(p.nama)}</b><span>${p.jabatan ? esc(p.jabatan) + ' · ' : ''}${esc(p.instansi)}</span>
+          <span>${esc(p.id)}${p.telp ? ' · ' + esc(p.telp) : ''} · ${p.visits} kunjungan</span></button>`).join('')
+      : `<p style="margin:0 0 8px">${act.length ? 'Profil tidak ditemukan.' : 'Belum ada profil VIP aktif.'} Gunakan tombol di bawah untuk membuat profil baru.</p>`;
+  }
+  const pick = id => { selected = (profiles || []).find(p => p.id === id) || null; P('#vr-q').value = ''; drawSel(); drawRes(); };
+
+  P('#vr-q').addEventListener('input', drawRes);
+  P('#vr-res').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pick(b.dataset.pick); });
+  P('#vr-sel').addEventListener('click', e => { if (e.target.id === 'vr-clear') { selected = null; drawSel(); drawRes(); P('#vr-q').focus(); } });
+  P('#vr-new').onclick = async () => {
+    const p = await profileForm(null); if (!p) return;
+    await loadProfiles(); pick(p.id);
+    toast('Profil VIP ' + p.id + ' dibuat dan dipilih');
+  };
+  P('#vr-mode').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    mode = b.dataset.m;
+    P('#vr-mode').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+    if (mode === 'Mendadak') {
+      P('#vr-date').value = new Date().toLocaleDateString('sv');
+      if (!P('#vr-time').value) P('#vr-time').value = new Date().toTimeString().slice(0, 5);
+    }
+  };
+  P('#vr-go').onclick = async () => {
+    if (!selected) return toast('Pilih profil VIP terlebih dahulu, atau buat profil baru', true);
+    const d = { profileId: selected.id, mode: mode, purpose: P('#vr-purpose').value.trim(), host: P('#vr-host').value.trim(),
+                date: P('#vr-date').value, time: P('#vr-time').value, notes: P('#vr-notes').value };
+    if (!d.purpose) return toast('Isi tujuan kunjungan', true);
+    if (!d.host) return toast('Isi PIC yang dituju', true);
+    if (!d.date) return toast('Isi tanggal kunjungan', true);
+    const r = await run('Mendaftarkan kunjungan VIP…', () => call('vipRegisterVisit', tok, d)); if (!r) return;
+    P('#vr-done').innerHTML = `<div class="ticket" style="margin-top:4px"><p><b>Kunjungan VIP terdaftar</b><br>${esc(r.nama)}</p>
+      <div class="code">${esc(r.id)}</div>
+      <p style="margin-top:14px">Jadwal: ${esc(r.date)}${r.time ? ' ' + esc(r.time) : ''} · ${esc(r.mode)}<br>
+      Status: <b>${esc(r.status)}</b>. Security dapat melihatnya di menu <b>VIP Arrivals</b>.</p></div>`;
+    P('#vr-done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('Kunjungan VIP ' + r.id + ' berhasil didaftarkan');
+    ['#vr-purpose', '#vr-host', '#vr-time', '#vr-notes'].forEach(s => P(s).value = '');
+    P('#vr-date').value = new Date().toLocaleDateString('sv');
+    selected = null; visitsLoaded = false;
+    loadProfiles();
+  };
+
+  /* ----- Daftar kunjungan VIP ----- */
+  async function loadVisits() {
+    const f = P('#vl-from').value, t = P('#vl-to').value;
+    if (f && t && f > t) return toast('Tanggal mulai tidak boleh melewati tanggal akhir', true);
+    const r = await run('Memuat kunjungan VIP…', () => call('vipListVisits', tok, f, t)); if (!r) return false;
+    visits = r; visitsLoaded = true; drawVisits();
+    return true;
+  }
+  function drawVisits() {
+    const q = P('#vl-q').value.toLowerCase(), st = P('#vl-st').value, now = new Date().toLocaleDateString('sv');
+    const rows = visits.filter(v => (!st || v.Status === st) &&
+      (!q || (v.Nama + ' ' + v.Perusahaan + ' ' + v.Bertemu + ' ' + v.ID + ' ' + v.VIPProfileID + ' ' + v.Tujuan).toLowerCase().includes(q)));
+    P('#vl-tbl').innerHTML = rows.length ? `<table><tr><th>Jadwal</th><th>Kode</th><th>Nama</th><th>Instansi</th><th>PIC</th><th>Tujuan</th><th>Jenis</th><th>Status</th>
+        <th>Check-in</th><th>Check-out</th><th>Didaftarkan oleh</th><th>Keterangan</th><th>Aksi</th></tr>` +
+      rows.map(v => {
+        const wait = v.Status === 'Menunggu Check-In';
+        const ket = [v.Catatan, v.RegNote].filter(Boolean).join(' · ');
+        return `<tr><td>${esc(v.SchedDate)} ${esc(v.SchedTime)}</td><td>${esc(v.ID)}</td><td>${esc(v.Nama)}<br><small style="color:var(--mut)">${esc(v.VIPProfileID)}</small></td>
+          <td>${esc(v.Perusahaan)}</td><td>${esc(v.Bertemu)}</td><td>${esc(v.Tujuan)}</td><td>${esc(v.RegMode) || '-'}</td>
+          <td><span class="badge ${esc(bcls(v.Status))}">${esc(v.Status)}</span></td>
+          <td>${v.CheckIn ? esc(String(v.CheckIn).slice(0, 16)) + '<br><small>' + esc(v.CheckInOleh) + '</small>' : '-'}</td>
+          <td>${v.CheckOut ? esc(String(v.CheckOut).slice(0, 16)) + '<br><small>' + esc(v.CheckOutOleh) + '</small>' : '-'}</td>
+          <td>${esc(v.RegBy) || '-'}<br><small style="color:var(--mut)">${esc(String(v.RegDate).slice(0, 16))}</small></td>
+          <td style="white-space:normal;min-width:180px;max-width:280px">${esc(ket) || '-'}</td>
+          <td>${wait ? `<button type="button" class="mini warn" data-va="cancel" data-id="${esc(v.ID)}">Batalkan</button>
+            <button type="button" class="mini ghost" data-va="noshow" data-id="${esc(v.ID)}" ${v.SchedDate > now ? 'disabled title="No Show dapat ditandai mulai tanggal jadwal"' : ''}>No Show</button>` : '-'}</td></tr>`;
+      }).join('') + '</table>'
+      : '<div class="empty">Tidak ada kunjungan VIP pada rentang/filter ini.</div>';
+  }
+  P('#vl-go').onclick = loadVisits;
+  P('#vl-q').addEventListener('input', drawVisits);
+  P('#vl-st').addEventListener('change', drawVisits);
+  P('#vl-tbl').addEventListener('click', async e => {
+    const b = e.target.closest('[data-va]'); if (!b || b.disabled) return;
+    const v = visits.find(x => x.ID === b.dataset.id); if (!v) return;
+    const cancel = b.dataset.va === 'cancel';
+    const why = await uiPrompt({ title: cancel ? 'Batalkan registrasi VIP?' : 'Tandai No Show?', message: v.Nama + ' (' + v.ID + ') · jadwal ' + v.SchedDate + (v.SchedTime ? ' ' + v.SchedTime : ''),
+      label: 'Alasan / keterangan (opsional)', multiline: true, ok: cancel ? 'Batalkan registrasi' : 'Tandai No Show', cancel: 'Kembali', danger: true });
+    if (why === null) return;
+    const r = await run('Menyimpan…', () => call(cancel ? 'vipCancelVisit' : 'vipMarkNoShow', tok, v.ID, why));
+    if (r) toast(cancel ? 'Registrasi ' + v.ID + ' dibatalkan' : v.ID + ' ditandai No Show');
+    loadVisits();
+  });
+
+  /* ----- Profil VIP ----- */
+  function drawProfiles() {
+    if (!profiles) return;
+    const q = P('#vp-q').value.trim().toLowerCase(), all = P('#vp-inact').checked;
+    const rows = profiles.filter(p => (all || p.status === 'Aktif') && (!q || pText(p).includes(q)));
+    P('#vp-tbl').innerHTML = rows.length ? `<table><tr><th>ID</th><th>Nama</th><th>Instansi</th><th>Jabatan</th><th>Telepon</th><th>Email</th><th>Status</th>
+        <th>Kunjungan</th><th>Dibuat</th><th>Aksi</th></tr>` +
+      rows.map(p => { const on = p.status === 'Aktif';
+        return `<tr><td>${esc(p.id)}</td><td>${esc(p.nama)}</td><td>${esc(p.instansi)}</td><td>${esc(p.jabatan) || '-'}</td><td>${esc(p.telp) || '-'}</td>
+          <td>${esc(p.email) || '-'}</td><td><span class="badge ${on ? 'Checked-out' : 'Rejected'}">${on ? 'Aktif' : 'Nonaktif'}</span></td>
+          <td>${p.visits}${p.last ? '<br><small style="color:var(--mut)">terakhir ' + esc(p.last) + '</small>' : ''}</td>
+          <td>${esc(String(p.dibuat).slice(0, 10))}<br><small style="color:var(--mut)">${esc(p.dibuatOleh)}</small></td>
+          <td>${on ? `<button type="button" class="mini" data-pa="reg" data-id="${esc(p.id)}">Daftarkan kunjungan</button> ` : ''}
+            <button type="button" class="mini ghost" data-pa="edit" data-id="${esc(p.id)}">Edit</button>
+            ${on ? `<button type="button" class="mini warn" data-pa="off" data-id="${esc(p.id)}">Nonaktifkan</button>`
+                 : `<button type="button" class="mini ok" data-pa="on" data-id="${esc(p.id)}">Aktifkan</button>`}</td></tr>`; }).join('') + '</table>'
+      : `<div class="empty">${profiles.length ? 'Profil tidak ditemukan.' : 'Belum ada profil VIP. Tekan "Tambah profil VIP".'}</div>`;
+  }
+  P('#vp-q').addEventListener('input', drawProfiles);
+  P('#vp-inact').addEventListener('change', drawProfiles);
+  P('#vp-add').onclick = async () => { const p = await profileForm(null); if (p) { toast('Profil VIP ' + p.id + ' dibuat'); loadProfiles(); } };
+  P('#vp-tbl').addEventListener('click', async e => {
+    const b = e.target.closest('[data-pa]'); if (!b) return;
+    const p = profiles.find(x => x.id === b.dataset.id); if (!p) return;
+    if (b.dataset.pa === 'edit') {
+      const r = await profileForm(p); if (r) { toast('Profil ' + p.id + ' diperbarui. Riwayat kunjungan sebelumnya tidak berubah.'); loadProfiles(); }
+    } else if (b.dataset.pa === 'reg') {
+      selected = p; switchSub('reg'); drawSel(); drawRes(); window.scrollTo(0, 0);
+    } else {
+      const on = b.dataset.pa === 'on';
+      if (!on && !(await uiConfirm({ title: 'Nonaktifkan profil VIP?', message: p.nama + ' (' + p.id + ')\n\nProfil tidak dihapus dan riwayat tetap tersimpan, tetapi tidak dapat dipakai untuk registrasi baru.', ok: 'Nonaktifkan', danger: true }))) return;
+      const r = await run('Menyimpan…', () => call('vipSetProfileStatus', tok, p.id, on)); if (r) { toast('Profil ' + p.id + (on ? ' diaktifkan' : ' dinonaktifkan')); loadProfiles(); }
+    }
+  });
+
+  /* Form tambah / edit profil. Mengembalikan profil tersimpan, atau null bila dibatalkan. */
+  function profileForm(p) {
+    return new Promise(res => {
+      const m = el(`<div class="modal"><div class="mpanel" style="max-width:520px;margin-top:5vh">
+        <h2 style="margin-top:0">${p ? 'Edit profil VIP' : 'Profil VIP baru'}</h2>
+        ${p ? `<p>ID profil: <b>${esc(p.id)}</b>. Perubahan profil hanya berlaku untuk registrasi berikutnya; riwayat kunjungan sebelumnya tidak berubah.</p>` : ''}
+        <label>Nama lengkap *<input id="pf-nama" value="${esc(p ? p.nama : '')}" autocomplete="off"></label>
+        <label>Perusahaan / instansi *<input id="pf-inst" value="${esc(p ? p.instansi : '')}" autocomplete="off"></label>
+        <label>Jabatan<input id="pf-jab" value="${esc(p ? p.jabatan : '')}" autocomplete="off"></label>
+        <label>Nomor telepon<input id="pf-telp" inputmode="tel" value="${esc(p ? p.telp : '')}" autocomplete="off"></label>
+        <label>Email<input id="pf-email" type="email" value="${esc(p ? p.email : '')}" autocomplete="off"></label>
+        <label>Keterangan<textarea id="pf-ket">${esc(p ? p.ket : '')}</textarea></label>
+        <div class="actions"><button class="btn ghost" id="pf-no">Batal</button><button class="btn" id="pf-ok">Simpan profil</button></div></div></div>`);
+      document.body.appendChild(m);
+      const close = v => { m.remove(); res(v); };
+      $('#pf-no', m).onclick = () => close(null);
+      m.addEventListener('click', e => { if (e.target === m) close(null); });
+      $('#pf-ok', m).onclick = async () => {
+        const d = { id: p ? p.id : '', nama: $('#pf-nama', m).value, instansi: $('#pf-inst', m).value, jabatan: $('#pf-jab', m).value,
+                    telp: $('#pf-telp', m).value, email: $('#pf-email', m).value, ket: $('#pf-ket', m).value };
+        if (!d.nama.trim()) return toast('Nama lengkap wajib diisi', true);
+        if (!d.instansi.trim()) return toast('Perusahaan / instansi wajib diisi', true);
+        const r = await run('Menyimpan profil…', () => call('vipSaveProfile', tok, d)); if (!r) return;
+        close(r);
+      };
+      $('#pf-nama', m).focus();
+    });
+  }
+
+  /* ----- Navigasi sub-menu ----- */
+  function switchSub(s) {
+    sub = s;
+    pane.querySelectorAll('[data-vs]').forEach(c => c.classList.toggle('on', c.dataset.vs === s));
+    pane.querySelectorAll('[data-vsec]').forEach(x => x.hidden = x.dataset.vsec !== s);
+    if (s === 'list' && !visitsLoaded) loadVisits();
+  }
+  pane.querySelector('.vsub').addEventListener('click', e => { const b = e.target.closest('[data-vs]'); if (b) switchSub(b.dataset.vs); });
+
+  drawSel();
+  return {
+    // Dipanggil tombol Segarkan: muat ulang profil (+ data PIC/tujuan) dan daftar kunjungan VIP dari server.
+    refresh: async () => {
+      init = null;
+      if (!(await loadInit())) return false;
+      if (!(await loadProfiles())) return false;
+      if (sub === 'list' || visitsLoaded) return !!(await loadVisits());
+      return true;
+    },
+    open: async () => {
+      if (!(await loadInit())) return;
+      if (!profiles) await loadProfiles();
+      if (sub === 'list') loadVisits();
+    }
+  };
+}
+
+/* ---------- Mulai ---------- */
+(PAGE === 'visitor' ? visitor() : staff(PAGE)).catch(e => { bootDone(); toast(e.message, true); });
+</script>
+</body>
+</html>
